@@ -21,77 +21,112 @@ import { SITE_TITLE } from '../consts';
     header {
         margin: 0;
         padding: 0;
-        background: rgba(var(--bg-base), 0.2);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        background: rgba(20, 25, 40, 0.3);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         position: sticky;
         top: 0;
         z-index: 100;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     }
 
     nav {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        max-width: 720px;
+        max-width: 900px;
         margin: 0 auto;
-        padding: 0 1em;
+        padding: 0 2em;
+        height: 70px;
     }
 
     .logo h2 {
         margin: 0;
-        font-size: 1.2em;
+        font-size: 1.3rem;
         font-weight: 700;
         letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #ffffff, #1eb1ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
 
     .logo a {
-        color: rgb(var(--text-pure));
+        color: inherit;
         text-decoration: none;
-        transition: var(--transition);
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
     }
 
-    .logo a:hover {
-        color: var(--accent);
+    .logo a:hover h2 {
+        filter: brightness(1.2);
     }
 
     .internal-links {
         display: flex;
-        gap: 0.5rem;
+        gap: 0.3rem;
+        align-items: center;
     }
 
     nav :global(a) {
-        padding: 1.5em 0.75em;
-        color: rgb(var(--text-secondary));
+        padding: 0.75rem 1rem;
+        color: var(--text-main);
         border-bottom: 2px solid transparent;
         text-decoration: none;
         font-weight: 500;
         font-size: 0.95rem;
-        transition: var(--transition);
+        transition: var(--transition-smooth);
+        border-radius: 8px;
     }
 
     nav :global(a:hover) {
-        color: var(--accent);
+        color: var(--accent-bright);
+        background: rgba(30, 177, 255, 0.1);
+        border-bottom-color: var(--accent);
     }
 
     /* Active state for HeaderLink */
     nav :global(a.active) {
         color: var(--accent);
+        background: rgba(30, 177, 255, 0.15);
         border-bottom-color: var(--accent);
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 768px) {
         nav {
-            padding: 0 1.25em;
+            padding: 0 1.5em;
+            height: 65px;
         }
         
         .logo h2 {
-            font-size: 1em;
+            font-size: 1rem;
         }
 
         nav :global(a) {
-            padding: 1.2em 0.5em;
-            font-size: 0.9rem;
+            padding: 0.6rem 0.7rem;
+            font-size: 0.85rem;
+        }
+
+        .internal-links {
+            gap: 0.1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        nav {
+            padding: 0 1rem;
+            height: 60px;
+        }
+
+        .logo h2 {
+            font-size: 0.95rem;
+        }
+
+        nav :global(a) {
+            padding: 0.5rem 0.5rem;
+            font-size: 0.75rem;
         }
     }
 </style>

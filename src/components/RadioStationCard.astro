@@ -1,0 +1,164 @@
+---
+interface Props {
+  name: string;
+  description: string;
+  logo?: string;
+  listeners?: string;
+  listenUrl: string;
+  logoInitials?: string;
+}
+
+const {
+  name,
+  description,
+  logo,
+  listeners = "LIVE",
+  listenUrl,
+  logoInitials = "ST",
+} = Astro.props;
+---
+
+<div class="radio-station-card">
+  <div class="radio-station-logo">
+    {logo ? (
+      <img src={logo} alt={`${name} Logo`} style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;" />
+    ) : (
+      logoInitials
+    )}
+  </div>
+
+  <div class="radio-station-info">
+    <h3>{name}</h3>
+    <p>{description}</p>
+    
+    <div class="radio-listeners">
+      {listeners}
+    </div>
+  </div>
+
+  <a href={listenUrl} class="listen-live-btn" target="_blank" rel="noopener noreferrer">
+    <i class="fas fa-play"></i>
+    Listen Live
+  </a>
+</div>
+
+<style>
+  .radio-station-card {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: var(--box-shadow);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition-smooth);
+  }
+
+  .radio-station-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    opacity: 0.6;
+  }
+
+  .radio-station-card:hover {
+    border-color: var(--glass-border-bright);
+    background: rgba(30, 40, 60, 0.8);
+    transform: translateY(-8px);
+    box-shadow: var(--box-shadow-hover);
+  }
+
+  .radio-station-logo {
+    width: 80px;
+    height: 80px;
+    background: rgba(27, 26, 26, 0.51);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(14.4px);
+    -webkit-backdrop-filter: blur(14.4px);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .radio-station-info {
+    flex: 1;
+  }
+
+  .radio-station-info h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-bright);
+    margin-top: 0;
+  }
+
+  .radio-station-info p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .radio-listeners {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0 1.5rem 0;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .radio-listeners::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+
+  .listen-live-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.6rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(30, 177, 255, 0.3);
+  }
+
+  .listen-live-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 40px rgba(30, 177, 255, 0.5);
+  }
+
+  @keyframes glowPulse {
+    0%, 100% {
+      box-shadow: 0 0 8px rgba(30, 177, 255, 0.6);
+    }
+    50% {
+      box-shadow: 0 0 16px rgba(30, 177, 255, 1);
+    }
+  }
+</style>

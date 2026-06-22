@@ -2,99 +2,582 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import RadioStationCard from '../components/RadioStationCard.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { getCollection } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+
+const photographyPosts = (await getCollection('photography')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const getImagePath = (heroImage: string) => {
+    const parts = heroImage.split('/photography/');
+    const relativePath = parts.length > 1 ? parts[1] : '';
+    if (!relativePath) return '';
+    const cleanPath = relativePath.replace(/\.[^.]+$/, '');
+    return `/_generated/photography/${cleanPath}`;
+};
 ---
+
 <!doctype html>
 <html lang="en">
-   <head>
-      <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-      <style>
-         .cta-container {
-         display: grid;
-         grid-template-columns: 1fr 1fr 1fr;
-         gap: 1.5rem;
-         margin-top: 2rem;
-         }
-         .cta-button {
-         display: flex;
-         flex-direction: column;
-         align-items: center;
-         justify-content: center;
-         padding: 2rem;
-         background: var(--glass-bg);
-         border: 1px solid var(--glass-border);
-         border-radius: 20px;
-         backdrop-filter: blur(15px);
-         text-decoration: none;
-         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-         text-align: center;
-         }
-         .cta-button strong {
-         color: var(--text-bright);
-         font-size: 1.2rem;
-         margin-top: 0.5rem;
-         }
-         .cta-button:hover {
-         border-color: var(--accent);
-         background: rgba(0, 163, 255, 0.1);
-         transform: translateY(-5px);
-         box-shadow: 0 10px 30px -10px var(--accent-glow);
-         }
-         @media (max-width: 600px) {
-         .cta-container { grid-template-columns: 1fr; }
-         }
-      </style>
-   </head>
-   <body>
-      <Header />
-      <main>
-         <section class="hero-intro">
-            <header>
-               <p class="eyebrow">st3f.uk</p>
-               <h1>Stef - developer, broadcaster and photograher</h1>
-            </header>
-            <div class="bio">
-               <p>
-                  I’m Stef, a UK-based developer, broadcaster and photographer originally from Romania. I build websites, streaming systems, radio infrastructure and side projects that turn ideas into something real.
-               </p>
+  <head>
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <!-- HERO SECTION -->
+      <section class="hero-intro">
+        <header>
+          <p class="eyebrow">ST3F Media</p>
+          <h1>Premium Media Production & Broadcasting Solutions</h1>
+        </header>
+        <div class="bio">
+          <p>
+            ST3F Media is a creative production company specializing in professional broadcasting, photography, and digital solutions. 
+            We deliver premium content creation, radio infrastructure, and bespoke development for brands that demand excellence.
+          </p>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- ABOUT SECTION -->
+      <section class="section" aria-labelledby="about-title">
+        <div class="section-title">
+          <p class="eyebrow">Our Services</p>
+          <h2 id="about-title">Creative Excellence Across Multiple Disciplines</h2>
+        </div>
+        <div class="home-grid">
+          <article class="card">
+            <h3><i class="fas fa-microphone"></i> Broadcasting</h3>
+            <p>We design, build and maintain radio stations, streaming systems, broadcast automation tools and network infrastructure that keeps creative voices on air 24/7.</p>
+          </article>
+          <article class="card">
+            <h3><i class="fas fa-code"></i> Development</h3>
+            <p>Custom websites, sophisticated dashboards, and scalable backend systems tailored to drive real business outcomes and enhance user experiences.</p>
+          </article>
+          <article class="card">
+            <h3><i class="fas fa-camera"></i> Photography</h3>
+            <p>Professional event photography and visual storytelling that captures authentic moments, blending technical expertise with creative vision.</p>
+          </article>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- RADIO HUB SECTION -->
+      <section class="section" aria-labelledby="radio-title">
+        <div class="section-title">
+          <p class="eyebrow">The Network</p>
+          <h2 id="radio-title">Our radio stations</h2>
+          <p class="subtitle">3 stations operated and owned by us internationally and locally.</p>
+        </div>
+        <div class="radio-hub-grid">
+          <RadioStationCard
+            name="Moinesti FM"
+            description="Romanian radio streaming music, news, and talk. Based in Moinesti, Romania with reach across the world."
+            logo="https://cdn.moinestifm.ro/images/logo_color.png"
+            listenUrl="https://moinestifm.ro"
+            listeners="5000+ listeners"
+          />
+          <RadioStationCard
+            name="London Romanian Radio"
+            description="The first and biggest Romanian Radio station in the UK, made by the diaspora for the diaspora."
+            logo="https://cdn.lrradio.uk/img/logo.png"
+            listenUrl="https://lrradio.uk/"
+            listeners="3000+ listeners"
+          />
+          <RadioStationCard
+            name="Flow FM"
+            description="The newest urban/hip-hop station for the youth in Romania. Based in Bacau, Romania and open to partnerships."
+            logo="https://flowfm.ro/logo.svg"
+            listenUrl="https://flowfm.ro/"
+            listeners="Launching soon..."
+          />
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- PHOTOGRAPHY BLOG SECTION -->
+      <section class="section" aria-labelledby="photography-title">
+        <div class="section-title">
+          <p class="eyebrow">Visual Stories</p>
+          <h2 id="photography-title">Photography Blog</h2>
+          <p class="subtitle">Explore stunning moments captured through the lens</p>
+        </div>
+        <div class="photo-list-home">
+          {photographyPosts.map((post) => {
+            const base = post.data.heroImage ? getImagePath(post.data.heroImage) : null;
+            return (
+              <div class="photo-card glass">
+                <a href={`/photography/${post.id}/`} class="photo-card-link">
+                  <div class="photo-card-image">
+                    {base ? (
+                      <img src={`${base}-w480.jpg`} alt={post.data.title} />
+                    ) : (
+                      <div class="photo-placeholder"></div>
+                    )}
+                  </div>
+                  <div class="photo-card-content">
+                    <h3>{post.data.title}</h3>
+                    <p class="photo-date"><FormattedDate date={post.data.pubDate} /></p>
+                    <p class="photo-description">{post.data.description}</p>
+                    <span class="read-more">View Story <i class="fas fa-arrow-right"></i></span>
+                  </div>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+        <div class="see-all-link">
+          <a href="/photography/" class="btn-secondary">View Full Photography Gallery <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- WHO I AM SECTION -->
+      <section class="section who-am-i" aria-labelledby="who-title">
+        <div class="section-title">
+          <p class="eyebrow">Meet The Team</p>
+          <h2 id="who-title">About Stef</h2>
+        </div>
+        <div class="who-content">
+          <div class="who-text">
+            <h3>Founder & Lead Creative</h3>
+            <p>
+              I'm Stef, a UK-based developer, broadcaster and photographer originally from Romania. 
+              With over a decade of experience in media production, I've built a track record of delivering 
+              premium creative solutions for brands and content creators worldwide.
+            </p>
+            <p>
+              My unique blend of technical expertise and creative vision allows me to transform ambitious ideas 
+              into polished, professional output. Whether it's architecting robust broadcasting infrastructure, 
+              developing cutting-edge web platforms, or capturing compelling visual narratives, I bring passion 
+              and precision to every project.
+            </p>
+            <p>
+              At ST3F Media, we believe in the power of quality content and seamless technology. 
+              Every project is approached with meticulous attention to detail and a commitment to excellence.
+            </p>
+            <div class="who-skills">
+              <span class="skill-tag"><i class="fas fa-broadcast-tower"></i> Radio Infrastructure</span>
+              <span class="skill-tag"><i class="fas fa-video"></i> Video Production</span>
+              <span class="skill-tag"><i class="fas fa-camera-retro"></i> Photography</span>
+              <span class="skill-tag"><i class="fas fa-laptop-code"></i> Web Development</span>
+              <span class="skill-tag"><i class="fas fa-server"></i> Backend Systems</span>
+              <span class="skill-tag"><i class="fas fa-chart-line"></i> Project Management</span>
             </div>
-         </section>
-         <hr />
-         <section class="expertise" aria-labelledby="expertise-title">
-            <h2 id="expertise-title">About me.</h2>
-            <div class="home-grid">
-               <article class="card">
-                  <h3>Radio</h3>
-                  <p>I run, build and maintain multiple radio stations and their automation, streaming, and broadcast tools.</p>
-               </article>
-               <article class="card">
-                  <h3>Code</h3>
-                  <p>I build responsive websites, dashboards, and backend systems tailored to projects I manage.</p>
-               </article>
-               <article class="card">
-                  <h3>Projects</h3>
-                  <p>This site is where I’ll post updates, ideas and things I’m working on.</p>
-               </article>
+          </div>
+          <div class="who-stats">
+            <div class="stat-card glass">
+              <div class="stat-number">10+</div>
+              <div class="stat-label">Years Experience</div>
             </div>
-         </section>
-         <hr />
-         <section class="network" aria-labelledby="network-title">
-            <div class="cta-container">
-               <a href="/blog" class="cta-button glass">
-               <span class="eyebrow">Blog</span>
-               <strong>Explore my blog</strong>
-               </a>
-               <a href="/portfolio" class="cta-button glass">
-               <span class="eyebrow">Portfolio</span>
-               <strong>See my work</strong>
-               </a>
-               <a href="/photography" class="cta-button glass">
-               <span class="eyebrow">Gallery</span>
-               <strong>View my photography</strong>
-               </a>
+            <div class="stat-card glass">
+              <div class="stat-number">50+</div>
+              <div class="stat-label">Projects Completed</div>
             </div>
-         </section>
-      </main>
-      <Footer />
-   </body>
+            <div class="stat-card glass">
+              <div class="stat-number">100K+</div>
+              <div class="stat-label">Monthly Listeners</div>
+            </div>
+            <div class="stat-card glass">
+              <div class="stat-number">24/7</div>
+              <div class="stat-label">Broadcasting Live</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr />
+
+      <!-- CTA SECTION -->
+      <section class="section" aria-labelledby="cta-title">
+        <div class="section-title">
+          <p class="eyebrow">Get Involved</p>
+          <h2 id="cta-title">Explore Our Work</h2>
+        </div>
+        <div class="cta-container">
+          <a href="/blog" class="cta-button glass">
+            <span class="eyebrow"><i class="fas fa-pen-nib"></i> Blog</span>
+            <strong>Read Articles & Updates</strong>
+            <p>Latest insights, tutorials, and industry trends</p>
+          </a>
+          <a href="/photography" class="cta-button glass">
+            <span class="eyebrow"><i class="fas fa-images"></i> Gallery</span>
+            <strong>View Photography</strong>
+            <p>Professional imagery and visual storytelling</p>
+          </a>
+          <a href="/portfolio" class="cta-button glass">
+            <span class="eyebrow"><i class="fas fa-briefcase"></i> Portfolio</span>
+            <strong>See Full Portfolio</strong>
+            <p>Complete collection of creative projects</p>
+          </a>
+        </div>
+      </section>
+    </main>
+    <Footer />
+    <Lightbox />
+  </body>
 </html>
+
+<style>
+  .bio {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 700px;
+    line-height: 1.8;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-top: 0.5rem;
+  }
+
+  /* WHO AM I SECTION */
+  .who-am-i {
+    padding: 2rem 0;
+  }
+
+  .who-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-top: 2rem;
+  }
+
+  .who-text h3 {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    color: var(--accent-bright);
+  }
+
+  .who-text p {
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+  }
+
+  .who-text p:last-of-type {
+    margin-bottom: 2rem;
+  }
+
+  .who-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .skill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(30, 177, 255, 0.15);
+    color: var(--accent);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(30, 177, 255, 0.3);
+    transition: var(--transition-smooth);
+  }
+
+  .skill-tag:hover {
+    background: rgba(30, 177, 255, 0.25);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .skill-tag i {
+    font-size: 0.9rem;
+  }
+
+  .who-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    border-radius: 20px;
+    min-height: 150px;
+  }
+
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* CTA SECTION */
+  .cta-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .cta-button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 2rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    text-align: left;
+    gap: 0.8rem;
+  }
+
+  .cta-button .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .cta-button .eyebrow i {
+    font-size: 1.1rem;
+  }
+
+  .cta-button strong {
+    color: var(--text-bright);
+    font-size: 1.2rem;
+  }
+
+  .cta-button p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .cta-button:hover {
+    border-color: var(--glass-border-bright);
+    background: rgba(30, 40, 60, 0.8);
+    transform: translateY(-8px);
+    box-shadow: var(--box-shadow-hover);
+  }
+
+  /* RESPONSIVE DESIGN */
+  @media (max-width: 768px) {
+    .who-content {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .who-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cta-container {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .cta-button {
+      padding: 1.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .who-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .who-skills {
+      gap: 0.5rem;
+    }
+
+    .skill-tag {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.8rem;
+    }
+  }
+
+  /* PHOTOGRAPHY BLOG SECTION */
+.photo-list-home {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.photo-card {
+  border-radius: 24px;
+  overflow: hidden;
+  transition: all var(--transition-smooth);
+}
+
+.photo-card-link {
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+  text-decoration: none;
+  color: inherit;
+  align-items: stretch;
+  height: 100%;
+  transition: all var(--transition-smooth);
+}
+
+.photo-card-image {
+  flex: 0 0 clamp(220px, 30vw, 320px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 163, 255, 0.1),
+    rgba(0, 85, 255, 0.05)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.photo-card:hover .photo-card-image img {
+  transform: scale(1.08);
+}
+
+.photo-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    rgba(30, 177, 255, 0.2),
+    rgba(0, 85, 255, 0.1)
+  );
+}
+
+.photo-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem;
+}
+
+.photo-card-content h3 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--accent-bright);
+}
+
+.photo-date {
+  font-size: 0.9rem;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.photo-description {
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  flex-grow: 1;
+}
+
+.read-more {
+  color: var(--accent);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all var(--transition-smooth);
+}
+
+.photo-card:hover .read-more {
+  gap: 0.8rem;
+}
+
+.see-all-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all var(--transition-smooth);
+}
+
+.btn-secondary:hover {
+  background: rgba(30, 40, 60, 0.8);
+  border-color: var(--glass-border-bright);
+  gap: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .photo-card-link {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .photo-card-image {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: unset;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .photo-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-card-content {
+    padding: 1.5rem;
+  }
+
+  .photo-card-content h3 {
+    font-size: 1.1rem;
+  }
+}
+</style>
