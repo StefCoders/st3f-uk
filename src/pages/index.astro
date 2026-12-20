@@ -122,21 +122,6 @@ const servers = [
         <span class="dock-tooltip dock-tooltip-red">Donate</span>
       </button>
 
-      <button
-        id="quality-toggle"
-        type="button"
-        aria-label="Visual quality: Auto"
-        title="Visual quality: Auto"
-        class="dock-action group text-[#c2cee2]"
-      >
-        <svg viewBox="0 0 24 24" class="size-[19px] fill-none stroke-current" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2" />
-          <circle cx="13" cy="6" r="2" />
-          <circle cx="9" cy="12" r="2" />
-          <circle cx="16" cy="18" r="2" />
-        </svg>
-        <span id="quality-tooltip" class="dock-tooltip">Quality: Auto</span>
-      </button>
     </nav>
   </aside>
 
@@ -502,60 +487,13 @@ const servers = [
   <script>
     document.documentElement.classList.add("has-js");
 
-    type QualityMode = "auto" | "low" | "medium" | "high";
-    type AutoQuality = "low" | "medium" | "high";
-
-    const qualityToggle = document.querySelector<HTMLButtonElement>("#quality-toggle");
-    const qualityTooltip = document.querySelector<HTMLElement>("#quality-tooltip");
-    const qualityCores = navigator.hardwareConcurrency || 4;
-    const qualityMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
     const mobileVisualBudget = window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
-    const supportsHighDensity = !mobileVisualBudget
-      && qualityCores >= 8
-      && (qualityMemory === undefined || qualityMemory >= 8);
-
-    let qualityMode: QualityMode = "auto";
-    let autoQuality: AutoQuality = qualityCores <= 4 || (qualityMemory !== undefined && qualityMemory <= 4)
-      ? "low"
-      : supportsHighDensity
-        ? "high"
-        : "medium";
     let rebuildWordmark: (() => void) | null = null;
-    let resetQualitySampler: (() => void) | null = null;
     let setWordmarkModalAvoidance: ((open: boolean) => void) | null = null;
 
-    function updateQualityControl(): void {
-      const currentQuality = qualityMode === "auto" ? autoQuality : qualityMode;
-      const qualityLabel = currentQuality === "medium"
-        ? "Med"
-        : `${currentQuality[0].toUpperCase()}${currentQuality.slice(1)}`;
-      const activeQuality = qualityMode === "auto" ? `Auto · ${qualityLabel}` : qualityLabel;
-      qualityToggle?.setAttribute("aria-label", `Visual quality: ${activeQuality}. Click to cycle.`);
-      qualityToggle?.setAttribute("title", `Visual quality: ${activeQuality}. Click to cycle.`);
-      if (qualityTooltip) qualityTooltip.textContent = `Quality: ${activeQuality}`;
-      qualityToggle?.classList.toggle("is-quality-manual", qualityMode !== "auto");
-    }
-
     function getParticleStep(width: number): number {
-      const quality = qualityMode === "auto" ? autoQuality : qualityMode;
-      if (quality === "low") return width < 600 ? 5 : 8;
-      if (quality === "medium") return 3;
-      return 2;
+      return width < 600 ? 5 : 8;
     }
-
-    qualityToggle?.addEventListener("click", () => {
-      qualityMode = qualityMode === "auto"
-        ? "low"
-        : qualityMode === "low"
-          ? "medium"
-          : qualityMode === "medium"
-            ? "high"
-            : "auto";
-      updateQualityControl();
-      resetQualitySampler?.();
-      rebuildWordmark?.();
-    });
-    updateQualityControl();
 
     // Keep the decorative cursor off touch and reduced-motion devices.
     const playfulCursor = document.querySelector<HTMLElement>("#playful-cursor");
@@ -1535,13 +1473,13 @@ const servers = [
 
         const timing = performance.getEntriesByName(requestUrl, "resource")
           .find((entry): entry is PerformanceResourceTiming => entry.entryType === "resource");
-        if (!timing || timing.requestStart <= 0 || timing.responseStart < timing.requestStart) {
+        if (!timing || timing.fetchStart <= 0 || timing.responseStart < timing.fetchStart) {
           throw new Error("Precise timing data unavailable");
         }
 
         const elapsed = Math.max(
           0,
-          Math.round((timing.responseStart - timing.requestStart) * 10) / 10,
+          Math.round((timing.responseStart - timing.fetchStart) * 10) / 10,
         );
 
         transitionPingValue(host, label, `${elapsed.toFixed(1)} ms`);
@@ -1642,28 +1580,6 @@ const servers = [
           activateHeroEasterEgg();
         }
       });
-    }
-
-    if (hero && qualityToggle) {
-      const setQualityVisibility = (visible: boolean) => {
-        if (!visible && document.activeElement === qualityToggle) qualityToggle.blur();
-        qualityToggle.classList.toggle("is-hero-hidden", !visible);
-      };
-
-      if ("IntersectionObserver" in window) {
-        const qualityObserver = new IntersectionObserver(([entry]) => {
-          setQualityVisibility(entry.isIntersecting);
-        });
-        qualityObserver.observe(hero);
-      } else {
-        const updateQualityVisibility = () => {
-          const bounds = hero.getBoundingClientRect();
-          setQualityVisibility(bounds.bottom > 0 && bounds.top < window.innerHeight);
-        };
-        window.addEventListener("scroll", updateQualityVisibility, { passive: true });
-        window.addEventListener("resize", updateQualityVisibility);
-        updateQualityVisibility();
-      }
     }
 
     if (hero && heroBlobs.length && !reduceMotion.matches) {
@@ -1829,23 +1745,16 @@ const servers = [
         let particles: Particle[] = [];
         let animationFrame = 0;
         let previousTime = 0;
-        let qualitySampleFrames = 0;
-        let qualitySampleDuration = 0;
-        let autoDownshifted = false;
 
         let modalBounds: { left: number; right: number; top: number; bottom: number } | null = null;
         const pointer = { x: -2000, y: -2000, active: false, tap: 0 };
-        resetQualitySampler = () => {
-          qualitySampleFrames = 0;
-          qualitySampleDuration = 0;
-        };
 
         function buildParticles(): void {
           const bounds = canvas!.getBoundingClientRect();
           width = bounds.width;
           height = bounds.height;
           const mobileCanvas = width < 600;
-          ratio = Math.min(window.devicePixelRatio || 1, 2);
+          ratio = Math.min(window.devicePixelRatio || 1, 1.5);
 
           canvas!.width = Math.max(1, Math.round(width * ratio));
           canvas!.height = Math.max(1, Math.round(height * ratio));
@@ -1941,39 +1850,12 @@ const servers = [
           const delta = Math.min(frameTime / 16.67, 2);
           previousTime = time;
 
-          if (qualityMode === "auto") {
-            qualitySampleFrames += 1;
-            qualitySampleDuration += frameTime;
-            if (qualitySampleFrames >= 60) {
-              const averageFrameTime = qualitySampleDuration / qualitySampleFrames;
-              if (averageFrameTime > 22) {
-                autoDownshifted = true;
-                if (autoQuality !== "low") {
-                  autoQuality = "low";
-                  updateQualityControl();
-                  buildParticles();
-                }
-              } else if (
-                averageFrameTime < 17.5 &&
-                supportsHighDensity &&
-                !autoDownshifted &&
-                autoQuality !== "high"
-              ) {
-                autoQuality = "high";
-                updateQualityControl();
-                buildParticles();
-              }
-              qualitySampleFrames = 0;
-              qualitySampleDuration = 0;
-            }
-          }
-
           const mobileCanvas = width < 600;
           context!.clearRect(0, 0, width, height);
           const paths = mobileCanvas
             ? [new Path2D(), new Path2D(), new Path2D(), new Path2D()]
             : null;
-          let needsAnotherFrame = mobileCanvas && pointer.tap > 0;
+          let needsAnotherFrame = pointer.tap > 0;
 
           for (const particle of particles) {
             const dx = particle.x - pointer.x;
@@ -2045,6 +1927,12 @@ const servers = [
             particle.vy *= Math.pow(0.925, delta);
             particle.x += particle.vx * delta;
             particle.y += particle.vy * delta;
+            if (
+              Math.hypot(particle.x - particle.ox, particle.y - particle.oy) > 0.1 ||
+              Math.hypot(particle.vx, particle.vy) > 0.03
+            ) {
+              needsAnotherFrame = true;
+            }
 
             const drift = pointer.active
               ? 0
@@ -2078,7 +1966,7 @@ const servers = [
           }
 
           pointer.tap = Math.max(0, pointer.tap - delta * 0.025);
-          if (!mobileCanvas || needsAnotherFrame || pointer.tap > 0) {
+          if (needsAnotherFrame) {
             animationFrame = requestAnimationFrame(draw);
           } else {
             animationFrame = 0;
@@ -2125,9 +2013,10 @@ const servers = [
           pointer.y = event.clientY - bounds.top;
           pointer.active = true;
           window.clearTimeout(pointerIdleTimer);
-          if (width < 600) {
-            pointerIdleTimer = window.setTimeout(() => { pointer.active = false; }, 220);
-          }
+          pointerIdleTimer = window.setTimeout(() => {
+            pointer.active = false;
+            startParticles();
+          }, 180);
           startParticles();
         }
 
@@ -2144,6 +2033,7 @@ const servers = [
           pointer.active = false;
           pointer.x = -2000;
           pointer.y = -2000;
+          startParticles();
         });
 
         let resizeTimer = 0;
@@ -2158,8 +2048,6 @@ const servers = [
         document.addEventListener("visibilitychange", () => {
           if (document.hidden) {
             stopParticles();
-            qualitySampleFrames = 0;
-            qualitySampleDuration = 0;
           } else {
             startParticles();
           }
@@ -2395,30 +2283,6 @@ const servers = [
     .dock-action.is-dock-active {
       background: rgba(228,90,96,.13);
       box-shadow: 0 0 0 1px rgba(228,90,96,.25), 0 0 24px rgba(228,90,96,.13);
-    }
-
-    .dock-action.is-quality-manual {
-      color: #91a5c5;
-    }
-
-    .dock-action.is-hero-hidden {
-      width: 0;
-      height: 0;
-      overflow: hidden;
-      opacity: 0;
-      filter: blur(8px);
-      transform: scale(.72);
-      pointer-events: none;
-      visibility: hidden;
-      transition:
-        width 260ms ease,
-        height 260ms ease,
-        opacity 260ms ease,
-        filter 260ms ease,
-        transform 260ms cubic-bezier(.2,.8,.2,1),
-        color 200ms ease,
-        background 200ms ease,
-        visibility 0s linear 260ms;
     }
 
     .dock-tooltip {
