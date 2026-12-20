@@ -10,6 +10,7 @@ const radioProjects = [
     url: "https://lrradio.uk",
     domain: "lrradio.uk",
     azuraSlug: "lrr",
+    streamUrl: "https://play.lrradio.uk",
   },
   {
     id: "mfm",
@@ -19,6 +20,7 @@ const radioProjects = [
     url: "https://moinestifm.ro",
     domain: "moinestifm.ro",
     azuraSlug: "moinesti_fm",
+    streamUrl: "https://listen.moinestifm.ro/radio.mp3",
   },
 ];
 
@@ -159,10 +161,13 @@ const servers = [
         </button>
       </div>
 
-      <stripe-buy-button
-        buy-button-id="buy_btn_1UojmIAbubyeT9Uqj26UVo0c"
-        publishable-key="pk_live_51Jb9uWAbubyeT9Uq7SGyV1Ak7xSJPrmYe1OXYjpZ0y6SGZWG1GF3BremzKZKfHaHe5yLypGqu1VRqTe5IVHm78zB00a3WTW13M"
-      ></stripe-buy-button>
+      <div class="my-2 flex w-full justify-center">
+        <stripe-buy-button
+          class="block w-full max-w-[280px]"
+          buy-button-id="buy_btn_1UojmIAbubyeT9Uqj26UVo0c"
+          publishable-key="pk_live_51Jb9uWAbubyeT9Uq7SGyV1Ak7xSJPrmYe1OXYjpZ0y6SGZWG1GF3BremzKZKfHaHe5yLypGqu1VRqTe5IVHm78zB00a3WTW13M"
+        ></stripe-buy-button>
+      </div>
 
       <div class="my-5 flex items-center gap-3 text-[10px] uppercase tracking-widest text-white/45">
         <span class="h-px flex-1 bg-white/10"></span>
@@ -258,6 +263,16 @@ const servers = [
       </p>
 
       <button
+        id="tilt-toggle"
+        type="button"
+        aria-pressed="false"
+        class="hidden relative z-10 mt-7 rounded-full border border-white/15 px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-white/65 transition hover:border-[#91a5c5] hover:bg-white/[0.05] hover:text-white"
+      >
+        Enable tilt
+      </button>
+      <span id="tilt-status" class="relative z-10 mt-2 min-h-4 text-center text-[10px] text-white/55" aria-live="polite"></span>
+
+      <button
         id="hero-scroll"
         type="button"
         class="absolute bottom-[max(28px,env(safe-area-inset-bottom))] left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em] text-white/55 transition duration-300 hover:translate-y-1 hover:text-white"
@@ -342,11 +357,26 @@ const servers = [
                     <div class="project-ghost absolute -right-2 -top-12 select-none font-mono text-[210px] font-semibold leading-none text-white/[0.035] transition duration-500 group-hover:scale-110 group-hover:text-[#91a5c5]/10">{project.mark}</div>
                     <div class="relative z-10 flex items-start justify-between">
                       <span class="font-mono text-[10px] text-white/45">0{index + 1}</span>
-                      {project.url ? (
-                        <a href={project.url} target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white/60 transition duration-300 hover:border-[#91a5c5] hover:bg-[#1b2b47] hover:text-white">Visit</a>
-                      ) : (
-                        <span class="font-mono text-[9px] uppercase tracking-widest text-white/45">{project.state}</span>
-                      )}
+                      <div class="flex items-center gap-2">
+                        <span class="font-mono text-[9px] uppercase tracking-widest text-white/50">{project.state}</span>
+                        {project.url && (
+                          <>
+                            <a href={project.url} target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white/70 transition duration-300 hover:border-[#91a5c5] hover:bg-[#1b2b47] hover:text-white">Visit</a>
+                            <button
+                              type="button"
+                              data-project-share={project.name}
+                              data-project-url={project.url}
+                              class="rounded-full border border-white/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white/70 transition duration-300 hover:border-[#91a5c5] hover:bg-[#1b2b47] hover:text-white"
+                            >Share</button>
+                          <button
+                            type="button"
+                            data-project-copy={project.name}
+                            data-project-url={project.url}
+                            class="rounded-full border border-white/15 px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white/70 transition duration-300 hover:border-[#91a5c5] hover:bg-[#1b2b47] hover:text-white"
+                          >Copy</button>
+                          </>
+                        )}
+                      </div>
                     </div>
                     <div class="relative z-10">
                       <h3 class="font-mono text-4xl font-medium tracking-[-0.085em] text-[#dfe7f5] transition duration-300 group-hover:translate-x-1 sm:text-6xl">{project.name}</h3>
@@ -359,6 +389,7 @@ const servers = [
                   </article>
                 ))}
               </div>
+              <p id="project-share-status" class="mt-4 min-h-5 text-xs text-white/60" aria-live="polite"></p>
             </div>
           </section>
 
@@ -369,6 +400,7 @@ const servers = [
               <div class="mb-12 flex items-end justify-between gap-6 sm:mb-16">
                 <div>
                   <h2 class="font-mono text-5xl font-medium tracking-[-0.09em] text-[#e1e8f4] sm:text-7xl lg:text-[6.5rem]">Servers<span class="text-[#60799e]">.</span></h2>
+                  <p class="mt-4 max-w-md text-xs leading-5 text-white/55">Live HTTP checks from your browser. Open Status for HetrixTools uptime history.</p>
                 </div>
                 <button
                   id="refresh-pings"
@@ -394,6 +426,7 @@ const servers = [
                         <div class="text-right">
                           <span data-ping-label={server.host} class="ping-value block font-mono text-3xl tracking-[-0.07em] text-[#dbe5f5] sm:text-4xl">-- ms</span>
                           <span data-ping-state={server.host} class="font-mono text-[9px] uppercase tracking-widest text-white/50">Waiting</span>
+                          <span data-ping-checked={server.host} class="mt-1 block font-mono text-[9px] text-white/40">Waiting for first check</span>
                         </div>
                         <svg
                           data-ping-monitor={server.host}
@@ -436,7 +469,7 @@ const servers = [
       </div>
     </section>
 
-    <nav id="section-pills" class="section-pills fixed right-6 top-1/2 z-[80] -translate-y-1/2 flex-col gap-1" aria-label="Page sections">
+    <nav id="section-pills" class="section-pills fixed right-6 top-1/2 z-[80] -translate-y-1/2 flex-col gap-1" aria-label="Page navigation">
       <button type="button" class="section-pill" data-section-pill="home" aria-label="Go to Home">
         <svg aria-hidden="true" viewBox="0 0 576 512" fill="currentColor"><path d="M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z" /></svg>
       </button>
@@ -446,6 +479,30 @@ const servers = [
       <button type="button" class="section-pill" data-section-pill="contact" aria-label="Go to Contact">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
       </button>
+      <a href="https://status.st3f.uk" class="section-pill" aria-label="Open HetrixTools status page" title="Status">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>
+      </a>
+    </nav>
+    <nav id="mobile-section-nav" class="mobile-section-nav fixed left-1/2 z-[80] flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-[#0b101a]/85 p-1.5 shadow-[0_12px_36px_rgba(0,0,0,.35)] backdrop-blur-xl" aria-label="Page navigation">
+      {[
+        ["home", "Home"],
+        ["radio", "Radio"],
+        ["projects", "Projects"],
+        ["servers", "Servers"],
+        ["contact", "Contact"],
+      ].map(([key, label]) => (
+        <button
+          type="button"
+          class="mobile-section-dot"
+          data-section-pill={key}
+          aria-label={`Go to ${label}`}
+        >
+          <span aria-hidden="true"></span>
+        </button>
+      ))}
+      <a href="https://status.st3f.uk" class="mobile-section-dot mobile-status-pill" aria-label="Open HetrixTools status page" title="Status">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>
+      </a>
     </nav>
 
     <!-- CONTACT: intentionally returns to normal vertical scrolling -->
@@ -460,6 +517,11 @@ const servers = [
             <p class="mt-8 max-w-md text-base leading-7 text-white/65">
               Have a project, a radio idea, or just something interesting to talk about?
             </p>
+            <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Choose a contact topic">
+              <a href="mailto:hi@st3f.uk?subject=Project%20enquiry" class="rounded-full border border-white/15 px-3 py-2 font-mono text-[9px] uppercase tracking-wider text-white/70 transition hover:border-[#91a5c5] hover:bg-[#17243b] hover:text-white">Project</a>
+              <a href="mailto:hi@st3f.uk?subject=Radio%20idea" class="rounded-full border border-white/15 px-3 py-2 font-mono text-[9px] uppercase tracking-wider text-white/70 transition hover:border-[#91a5c5] hover:bg-[#17243b] hover:text-white">Radio idea</a>
+              <a href="mailto:hi@st3f.uk?subject=Just%20saying%20hello" class="rounded-full border border-white/15 px-3 py-2 font-mono text-[9px] uppercase tracking-wider text-white/70 transition hover:border-[#91a5c5] hover:bg-[#17243b] hover:text-white">Just saying hi</a>
+            </div>
           </div>
 
           <div class="divide-y divide-white/15 border-y border-white/15">
@@ -506,6 +568,33 @@ const servers = [
         </footer>
       </div>
     </section>
+
+    <div id="radio-mini-player" class="radio-mini-player fixed left-1/2 z-[70] flex w-fit -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#0b101a]/90 p-2 shadow-[0_12px_40px_rgba(0,0,0,.4)] backdrop-blur-xl">
+      <select id="radio-mini-station" hidden tabindex="-1">
+        {radioProjects.map((station) => (
+          <option value={station.azuraSlug} data-stream-url={station.streamUrl} data-logo={station.logo}>{station.name}</option>
+        ))}
+      </select>
+      <button
+        id="radio-mini-station-toggle"
+        type="button"
+        aria-label={`Switch station. Currently ${radioProjects[0].name}`}
+        class="radio-mini-station-toggle flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] transition hover:border-[#91a5c5] hover:bg-white/[0.08] active:scale-95"
+      >
+        <img id="radio-mini-logo" src={radioProjects[0].logo} alt="" class="max-h-6 max-w-8 object-contain" />
+      </button>
+      <button
+        id="radio-mini-toggle"
+        type="button"
+        aria-label={`Play ${radioProjects[0].name}`}
+        class="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#91a5c5]/40 bg-[#17243b] text-[#dbe5f5] transition hover:bg-[#223454] active:scale-95"
+      >
+        <svg id="radio-mini-play-icon" viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        <svg id="radio-mini-pause-icon" viewBox="0 0 24 24" class="hidden size-4 fill-current" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+      </button>
+      <span id="radio-mini-status" class="sr-only" aria-live="polite"></span>
+      <audio id="radio-mini-audio" class="hidden" preload="none"></audio>
+    </div>
   </main>
 
   <script>
@@ -601,6 +690,58 @@ const servers = [
 
       return copied;
     }
+
+    const projectShareStatus = document.querySelector<HTMLElement>("#project-share-status");
+    const projectShareButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-project-share]"),
+    );
+
+    projectShareButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const title = button.dataset.projectShare;
+        const url = button.dataset.projectUrl;
+        if (!title || !url) return;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, url });
+            if (projectShareStatus) projectShareStatus.textContent = `Shared ${title}.`;
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError") return;
+            if (projectShareStatus) {
+              projectShareStatus.textContent = error instanceof Error
+                ? `Could not share ${title}: ${error.message}`
+                : `Could not share ${title}.`;
+            }
+          }
+          return;
+        }
+
+        const copied = await copyText(url);
+        if (projectShareStatus) {
+          projectShareStatus.textContent = copied
+            ? `Copied ${title} link.`
+            : `Could not copy the ${title} link.`;
+        }
+      });
+    });
+
+    const projectCopyButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-project-copy]"),
+    );
+    projectCopyButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const title = button.dataset.projectCopy;
+        const url = button.dataset.projectUrl;
+        if (!title || !url) return;
+        const copied = await copyText(url);
+        if (projectShareStatus) {
+          projectShareStatus.textContent = copied
+            ? `Copied ${title} link.`
+            : `Could not copy the ${title} link.`;
+        }
+      });
+    });
 
     const dockEmail = document.querySelector<HTMLButtonElement>("#copy-dock-email");
     const dockDiscord = document.querySelector<HTMLButtonElement>("#copy-dock-discord");
@@ -1320,9 +1461,18 @@ const servers = [
     // --- Station metadata: fetch only while the radio section is visible ---
     const radioSection = document.querySelector<HTMLElement>("#radio");
     const nowPlayingUrl = "https://azura.st3f.uk/api/nowplaying";
+    const radioMiniAudio = document.querySelector<HTMLAudioElement>("#radio-mini-audio");
+    const radioMiniStation = document.querySelector<HTMLSelectElement>("#radio-mini-station");
+    const radioMiniStationToggle = document.querySelector<HTMLButtonElement>("#radio-mini-station-toggle");
+    const radioMiniLogo = document.querySelector<HTMLImageElement>("#radio-mini-logo");
+    const radioMiniToggle = document.querySelector<HTMLButtonElement>("#radio-mini-toggle");
+    const radioMiniPlayIcon = document.querySelector<SVGElement>("#radio-mini-play-icon");
+    const radioMiniPauseIcon = document.querySelector<SVGElement>("#radio-mini-pause-icon");
+    const radioMiniStatus = document.querySelector<HTMLElement>("#radio-mini-status");
     let nowPlayingActive = false;
     let nowPlayingInFlight = false;
     let nowPlayingInterval = 0;
+    let radioSectionVisible = false;
 
     function asRecord(value: unknown): Record<string, unknown> | null {
       return typeof value === "object" && value !== null
@@ -1336,9 +1486,10 @@ const servers = [
 
     function updateNowPlaying(slug: string, track: string): void {
       const element = document.querySelector<HTMLElement>(`[data-now-playing-track="${slug}"]`);
-      if (!element || element.textContent === track) return;
-      element.textContent = track;
-      element.setAttribute("aria-label", `Now playing: ${track}`);
+      if (element && element.textContent !== track) {
+        element.textContent = track;
+        element.setAttribute("aria-label", `Now playing: ${track}`);
+      }
     }
 
     async function refreshNowPlaying(): Promise<void> {
@@ -1391,12 +1542,107 @@ const servers = [
       }
     }
 
+    function selectedStreamUrl(): string {
+      return radioMiniStation?.selectedOptions[0]?.dataset.streamUrl ?? "";
+    }
+
+    function selectedStationName(): string {
+      return radioMiniStation?.selectedOptions[0]?.textContent?.trim() || "radio station";
+    }
+
+    function updateRadioStationLogo(): void {
+      const option = radioMiniStation?.selectedOptions[0];
+      const logo = option?.dataset.logo;
+      if (radioMiniLogo && logo) radioMiniLogo.src = logo;
+      radioMiniStationToggle?.setAttribute(
+        "aria-label",
+        `Switch station. Currently ${selectedStationName()}`,
+      );
+      radioMiniStationToggle?.setAttribute(
+        "title",
+        `Current station: ${selectedStationName()}. Tap to switch.`,
+      );
+    }
+
+    function updateRadioMiniControls(playing: boolean): void {
+      radioMiniPlayIcon?.classList.toggle("hidden", playing);
+      radioMiniPauseIcon?.classList.toggle("hidden", !playing);
+      radioMiniToggle?.setAttribute(
+        "aria-label",
+        `${playing ? "Pause" : "Play"} ${selectedStationName()}`,
+      );
+    }
+
+    async function playRadio(): Promise<void> {
+      if (!radioMiniAudio || !radioMiniStation) return;
+      const source = selectedStreamUrl();
+      if (!source) {
+        if (radioMiniStatus) radioMiniStatus.textContent = "The selected station has no stream URL.";
+        return;
+      }
+
+      if (radioMiniAudio.src !== source) {
+        radioMiniAudio.src = source;
+        radioMiniAudio.load();
+      }
+
+      try {
+        await radioMiniAudio.play();
+      } catch (error) {
+        if (radioMiniStatus) {
+          radioMiniStatus.textContent = error instanceof DOMException && error.name === "NotAllowedError"
+            ? "Playback was blocked. Press play to start the stream."
+            : "The radio stream could not be started.";
+        }
+      }
+    }
+
+    updateRadioStationLogo();
+
+    radioMiniToggle?.addEventListener("click", () => {
+      if (!radioMiniAudio) return;
+      if (radioMiniAudio.paused) void playRadio();
+      else radioMiniAudio.pause();
+    });
+
+    radioMiniStationToggle?.addEventListener("click", () => {
+      if (!radioMiniStation) return;
+      const wasPlaying = Boolean(radioMiniAudio && !radioMiniAudio.paused);
+      radioMiniAudio?.pause();
+      radioMiniStation.selectedIndex = (radioMiniStation.selectedIndex + 1) % radioMiniStation.options.length;
+      updateRadioStationLogo();
+
+      if (radioMiniAudio) {
+        radioMiniAudio.src = selectedStreamUrl();
+        radioMiniAudio.load();
+      }
+      if (radioMiniStatus) radioMiniStatus.textContent = `Selected ${selectedStationName()}.`;
+      if (wasPlaying) void playRadio();
+    });
+
+    radioMiniAudio?.addEventListener("play", () => {
+      updateRadioMiniControls(true);
+      if (radioMiniStatus) radioMiniStatus.textContent = `Playing ${selectedStationName()}.`;
+      setNowPlayingActive(true);
+    });
+    radioMiniAudio?.addEventListener("pause", () => {
+      updateRadioMiniControls(false);
+      if (radioMiniStatus) radioMiniStatus.textContent = "Radio playback paused.";
+      setNowPlayingActive(radioSectionVisible);
+    });
+    radioMiniAudio?.addEventListener("error", () => {
+      updateRadioMiniControls(false);
+      if (radioMiniStatus) radioMiniStatus.textContent = "The selected radio stream is unavailable.";
+    });
+
     if (radioSection && "IntersectionObserver" in window) {
       const radioObserver = new IntersectionObserver(([entry]) => {
-        setNowPlayingActive(entry.isIntersecting);
+        radioSectionVisible = entry.isIntersecting;
+        setNowPlayingActive(radioSectionVisible || Boolean(radioMiniAudio && !radioMiniAudio.paused));
       }, { threshold: 0.12 });
       radioObserver.observe(radioSection);
     } else {
+      radioSectionVisible = true;
       setNowPlayingActive(true);
     }
 
@@ -1405,7 +1651,7 @@ const servers = [
     });
 
     // --- Browser HTTP response-time checks (not ICMP ping) ---
-    // The /ping handler needs CORS and Timing-Allow-Origin headers on both VPSes.
+    // The /ping handler needs CORS headers on both VPSes.
     const pingHosts = ["ldn.st3f.uk", "fra.st3f.uk"];
     const serverSection = document.querySelector<HTMLElement>("#servers");
     const pingRefresh = document.querySelector<HTMLButtonElement>("#refresh-pings");
@@ -1481,8 +1727,9 @@ const servers = [
       const label = document.querySelector<HTMLElement>(`[data-ping-label="${host}"]`);
       const state = document.querySelector<HTMLElement>(`[data-ping-state="${host}"]`);
       const dot = document.querySelector<HTMLElement>(`[data-ping-dot="${host}"]`);
+      const checked = document.querySelector<HTMLElement>(`[data-ping-checked="${host}"]`);
 
-      if (!label || !state || !dot) {
+      if (!label || !state || !dot || !checked) {
         pingInFlight.delete(host);
         return;
       }
@@ -1493,6 +1740,7 @@ const servers = [
       renderPingMonitor(host, undefined, "checking");
 
       const requestUrl = `https://${host}/ping?t=${Date.now()}`;
+      const requestStartedAt = performance.now();
 
       try {
         const response = await fetch(requestUrl, {
@@ -1509,29 +1757,32 @@ const servers = [
 
         const timing = performance.getEntriesByName(requestUrl, "resource")
           .find((entry): entry is PerformanceResourceTiming => entry.entryType === "resource");
-        if (!timing || timing.fetchStart <= 0 || timing.responseStart < timing.fetchStart) {
-          throw new Error("Precise timing data unavailable");
-        }
-
-        const elapsed = Math.max(
-          0,
-          Math.round((timing.responseStart - timing.fetchStart) * 10) / 10,
+        const hasPreciseTiming = Boolean(
+          timing && timing.fetchStart > 0 && timing.responseStart >= timing.fetchStart,
         );
+        const elapsed = hasPreciseTiming && timing
+          ? Math.max(0, Math.round((timing.responseStart - timing.fetchStart) * 10) / 10)
+          : Math.max(0, Math.round((performance.now() - requestStartedAt) * 10) / 10);
 
         transitionPingValue(host, label, `${elapsed.toFixed(1)} ms`);
-        state.textContent = "HTTP TTFB · Online";
+        state.textContent = hasPreciseTiming ? "HTTP TTFB · Online" : "HTTP response · Online";
         state.className = "pb-1 font-mono text-[9px] uppercase tracking-widest text-[#b8c9e5]";
         dot.className = "size-2 rounded-full bg-[#aabbd8] shadow-[0_0_14px_rgba(170,187,216,.65)]";
+        checked.title = "Browser HTTP response check; not a full uptime guarantee.";
         renderPingMonitor(host, elapsed, "online");
       } catch (error) {
         transitionPingValue(host, label, "—");
-        state.textContent = error instanceof Error && error.message === "Precise timing data unavailable"
-          ? "Timing blocked"
-          : "Unavailable";
+        state.textContent = "Unavailable";
+        checked.title = error instanceof Error
+          ? `HTTP check failed: ${error.message}`
+          : "HTTP check failed.";
         state.className = "pb-1 font-mono text-[9px] uppercase tracking-widest text-[#f08086]";
         dot.className = "size-2 rounded-full bg-[#e45a60]";
         renderPingMonitor(host, null, "offline");
       } finally {
+        const checkedAt = new Date();
+        checked.textContent = `Last checked ${checkedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+        if (!checked.title) checked.title = "Browser HTTP response check; not a full uptime guarantee.";
         pingInFlight.delete(host);
       }
     }
@@ -1763,6 +2014,12 @@ const servers = [
     // --- Particle wordmark ---
     const canvas = document.querySelector<HTMLCanvasElement>("#wordmark-field");
     const fallback = document.querySelector<HTMLElement>("#wordmark-fallback");
+    const tiltToggle = document.querySelector<HTMLButtonElement>("#tilt-toggle");
+    const tiltStatus = document.querySelector<HTMLElement>("#tilt-status");
+
+    if (tiltToggle && reduceMotion.matches) {
+      tiltToggle.classList.add("hidden");
+    }
 
     if (canvas && fallback && !reduceMotion.matches) {
       const context = canvas.getContext("2d", { alpha: true });
@@ -1781,9 +2038,87 @@ const servers = [
         let particles: Particle[] = [];
         let animationFrame = 0;
         let previousTime = 0;
+        let tiltX = 0;
+        let tiltY = 0;
 
         let modalBounds: { left: number; right: number; top: number; bottom: number } | null = null;
         const pointer = { x: -2000, y: -2000, active: false, tap: 0 };
+
+        function updateTilt(event: DeviceOrientationEvent): void {
+          if (event.gamma === null || event.beta === null) return;
+          tiltX = Math.max(-1, Math.min(1, event.gamma / 30));
+          tiltY = Math.max(-1, Math.min(1, event.beta / 45));
+          startParticles();
+        }
+
+        let tiltEnabled = false;
+        const orientationApi = typeof window.DeviceOrientationEvent === "undefined"
+          ? null
+          : window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+              requestPermission?: () => Promise<string>;
+            };
+
+        function enableTilt(): void {
+          window.addEventListener("deviceorientation", updateTilt, { passive: true });
+          tiltEnabled = true;
+          tiltToggle?.classList.remove("hidden");
+          tiltToggle?.setAttribute("aria-pressed", "true");
+          if (tiltToggle) tiltToggle.textContent = "Tilt on · tap to turn off";
+          if (tiltStatus) tiltStatus.textContent = "Tilt control enabled. Move your phone to nudge the particles.";
+        }
+
+        function disableTilt(): void {
+          window.removeEventListener("deviceorientation", updateTilt);
+          tiltEnabled = false;
+          tiltX = 0;
+          tiltY = 0;
+          tiltToggle?.setAttribute("aria-pressed", "false");
+          if (tiltToggle) tiltToggle.textContent = "Enable tilt";
+          if (tiltStatus) tiltStatus.textContent = "Tilt control disabled.";
+          startParticles();
+        }
+
+        async function requestTilt(): Promise<void> {
+          if (!orientationApi) {
+            if (tiltStatus) tiltStatus.textContent = "Motion sensors are not available in this browser.";
+            return;
+          }
+
+          if (orientationApi.requestPermission) {
+            let permission: string;
+            try {
+              permission = await orientationApi.requestPermission();
+            } catch (error) {
+              if (tiltStatus) {
+                tiltStatus.textContent = error instanceof Error
+                  ? `Motion permission could not be requested: ${error.message}`
+                  : "Motion permission could not be requested.";
+              }
+              return;
+            }
+            if (permission !== "granted") {
+              if (tiltStatus) tiltStatus.textContent = "Motion permission was not granted; tilt remains off.";
+              return;
+            }
+          }
+
+          enableTilt();
+        }
+
+        const supportsTouchInput = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+        if (supportsTouchInput && orientationApi) {
+          if (orientationApi.requestPermission) {
+            tiltToggle?.classList.remove("hidden");
+            if (tiltStatus) tiltStatus.textContent = "Tap enable tilt to allow motion controls.";
+          } else {
+            enableTilt();
+          }
+        }
+
+        tiltToggle?.addEventListener("click", () => {
+          if (tiltEnabled) disableTilt();
+          else void requestTilt();
+        });
 
         function buildParticles(): void {
           const bounds = canvas!.getBoundingClientRect();
@@ -1894,6 +2229,9 @@ const servers = [
           let needsAnotherFrame = pointer.tap > 0;
 
           for (const particle of particles) {
+            const edgePadding = particle.size + 0.7;
+            const targetX = Math.max(edgePadding, Math.min(width - edgePadding, particle.ox + tiltX * 18));
+            const targetY = Math.max(edgePadding, Math.min(height - edgePadding, particle.oy + tiltY * 18));
             const dx = particle.x - pointer.x;
             const dy = particle.y - pointer.y;
             const distance = Math.max(0.001, Math.hypot(dx, dy));
@@ -1957,14 +2295,30 @@ const servers = [
               }
             }
 
-            particle.vx += (particle.ox - particle.x) * 0.021 * delta;
-            particle.vy += (particle.oy - particle.y) * 0.021 * delta;
+            particle.vx += (targetX - particle.x) * 0.021 * delta;
+            particle.vy += (targetY - particle.y) * 0.021 * delta;
             particle.vx *= Math.pow(0.925, delta);
             particle.vy *= Math.pow(0.925, delta);
             particle.x += particle.vx * delta;
             particle.y += particle.vy * delta;
+            const maxX = width - edgePadding;
+            const maxY = height - edgePadding;
+            if (particle.x < edgePadding) {
+              particle.x = edgePadding;
+              if (particle.vx < 0) particle.vx *= -0.42;
+            } else if (particle.x > maxX) {
+              particle.x = maxX;
+              if (particle.vx > 0) particle.vx *= -0.42;
+            }
+            if (particle.y < edgePadding) {
+              particle.y = edgePadding;
+              if (particle.vy < 0) particle.vy *= -0.42;
+            } else if (particle.y > maxY) {
+              particle.y = maxY;
+              if (particle.vy > 0) particle.vy *= -0.42;
+            }
             if (
-              Math.hypot(particle.x - particle.ox, particle.y - particle.oy) > 0.1 ||
+              Math.hypot(particle.x - targetX, particle.y - targetY) > 0.1 ||
               Math.hypot(particle.vx, particle.vy) > 0.03
             ) {
               needsAnotherFrame = true;
@@ -1999,6 +2353,15 @@ const servers = [
               context!.fillStyle = colors[index]!;
               context!.fill(path);
             });
+          }
+
+          if (pointer.tap > 0) {
+            const progress = 1 - pointer.tap;
+            context!.beginPath();
+            context!.arc(pointer.x, pointer.y, 8 + progress * 34, 0, Math.PI * 2);
+            context!.strokeStyle = `rgba(167,186,217,${pointer.tap * 0.4})`;
+            context!.lineWidth = 1;
+            context!.stroke();
           }
 
           pointer.tap = Math.max(0, pointer.tap - delta * 0.025);
@@ -2061,6 +2424,7 @@ const servers = [
         canvas.addEventListener("pointerdown", (event) => {
           updatePointer(event);
           pointer.tap = 1;
+          if (event.pointerType === "touch") navigator.vibrate?.(10);
           startParticles();
         }, { passive: true });
 
@@ -2450,6 +2814,66 @@ const servers = [
       box-shadow: inset 0 0 0 1px rgba(167,186,217,.22);
     }
 
+    .mobile-section-nav {
+      display: none;
+      bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .mobile-section-dot {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-section-dot span {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,.4);
+      transition: width 220ms ease, background 220ms ease, box-shadow 220ms ease;
+    }
+
+    .mobile-section-dot svg {
+      width: 14px;
+      height: 14px;
+      color: #a7bad9;
+    }
+
+    .mobile-status-pill {
+      text-decoration: none;
+    }
+
+    .mobile-section-dot.is-active span {
+      width: 21px;
+      background: #a7bad9;
+      box-shadow: 0 0 12px rgba(167,186,217,.4);
+    }
+
+    .mobile-section-dot:active {
+      transform: scale(.9);
+    }
+
+    .radio-mini-player {
+      bottom: calc(.75rem + env(safe-area-inset-bottom));
+    }
+
+    .radio-mini-station-toggle img {
+      max-width: 32px;
+      max-height: 24px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      #tilt-toggle {
+        display: none;
+      }
+    }
+
     .ping-value {
       transition: filter 220ms ease, opacity 220ms ease;
     }
@@ -2552,6 +2976,14 @@ const servers = [
         display: flex;
       }
 
+      .mobile-section-nav {
+        display: none;
+      }
+
+      .radio-mini-player {
+        bottom: 20px;
+      }
+
       .dock-nav:hover .dock-action {
         transform: scale(.96);
       }
@@ -2599,6 +3031,14 @@ const servers = [
     }
 
     @media (max-width: 1023px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      .section-pills {
+        display: none;
+      }
+
+      .mobile-section-nav {
+        display: flex;
+      }
+
       .dock-shell {
         left: 50%;
         top: max(12px, env(safe-area-inset-top));
