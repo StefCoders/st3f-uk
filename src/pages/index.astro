@@ -412,9 +412,9 @@ const servers = [
       </div>
     </section>
 
-    <nav id="section-pills" class="section-pills fixed right-6 top-1/2 z-[80] -translate-y-1/2 flex-col gap-2" aria-label="Page sections">
+    <nav id="section-pills" class="section-pills fixed right-6 top-1/2 z-[80] -translate-y-1/2 flex-col gap-1" aria-label="Page sections">
       <button type="button" class="section-pill" data-section-pill="home" aria-label="Go to Home">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7" /><path d="M5 9v12h14V9M9 21v-6h6v6" /></svg>
+        <svg aria-hidden="true" viewBox="0 0 576 512" fill="currentColor"><path d="M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z" /></svg>
       </button>
       <button type="button" class="section-pill" data-section-pill="radio" aria-label="Go to Radio">1</button>
       <button type="button" class="section-pill" data-section-pill="projects" aria-label="Go to Projects">2</button>
@@ -458,7 +458,7 @@ const servers = [
                 </svg>
                 GitHub
               </span>
-              <span class="font-mono text-[10px] text-[#aabbd8] transition group-hover:translate-x-1">github.com/stefcoders</span>
+              <span class="font-mono text-[10px] text-[#aabbd8]">github.com/stefcoders</span>
             </a>
             <div class="flex items-center justify-between gap-5 py-6">
               <span class="flex items-center gap-3 text-sm text-white/85">
@@ -1574,7 +1574,7 @@ const servers = [
         }
       });
 
-      hero.addEventListener("dblclick", (event) => {
+      hero.addEventListener("click", (event) => {
         const target = event.target;
         if (target instanceof Element && target.closest("#wordmark-fallback, #wordmark-field")) {
           activateHeroEasterEgg();
@@ -2372,6 +2372,12 @@ const servers = [
 
     .section-pills {
       display: none;
+      padding: 6px;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 9999px;
+      background: rgba(11,16,26,.76);
+      box-shadow: 0 12px 36px rgba(0,0,0,.25);
+      backdrop-filter: blur(12px);
     }
 
     .section-pill {
@@ -2380,24 +2386,22 @@ const servers = [
       height: 36px;
       place-items: center;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.13);
-      border-radius: 50%;
-      background: rgba(11,16,26,.76);
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
       color: rgba(226,234,248,.58);
-      backdrop-filter: blur(12px);
       font: 9px "JetBrains Mono", monospace;
       text-align: center;
-      transition: border-color 220ms ease, background 220ms ease, color 220ms ease, transform 220ms ease;
+      transition: background 220ms ease, color 220ms ease, transform 220ms ease;
     }
 
     .section-pill svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
     }
 
     .section-pill:hover,
     .section-pill:focus-visible {
-      border-color: rgba(167,186,217,.56);
       background: rgba(23,36,59,.92);
       color: #edf3fd;
       outline: none;
@@ -2405,10 +2409,9 @@ const servers = [
     }
 
     .section-pill.is-active {
-      border-color: rgba(167,186,217,.62);
       background: rgba(34,49,74,.92);
       color: #e8effb;
-      box-shadow: 0 0 18px rgba(145,165,197,.12);
+      box-shadow: inset 0 0 0 1px rgba(167,186,217,.22);
     }
 
     .ping-value {
