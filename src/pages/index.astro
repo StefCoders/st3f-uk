@@ -52,6 +52,7 @@ const servers = [
     href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
+  <script async src="https://js.stripe.com/v3/buy-button.js" is:inline></script>
 
   <!-- Ambient depth -->
   <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -145,7 +146,7 @@ const servers = [
     <div class="donate-glow pointer-events-none absolute -right-16 -top-20 size-56 rounded-full" aria-hidden="true"></div>
     <div class="relative z-10">
       <div class="mb-7 flex items-center justify-between gap-4">
-        <h2 id="donate-title" class="text-2xl font-medium tracking-[-0.06em]">Choose an amount</h2>
+        <h2 id="donate-title" class="text-2xl font-medium tracking-[-0.06em]">Donate</h2>
         <button
           id="donate-close"
           type="button"
@@ -156,6 +157,17 @@ const servers = [
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </button>
+      </div>
+
+      <stripe-buy-button
+        buy-button-id="buy_btn_1UojmIAbubyeT9Uqj26UVo0c"
+        publishable-key="pk_live_51Jb9uWAbubyeT9Uq7SGyV1Ak7xSJPrmYe1OXYjpZ0y6SGZWG1GF3BremzKZKfHaHe5yLypGqu1VRqTe5IVHm78zB00a3WTW13M"
+      ></stripe-buy-button>
+
+      <div class="my-5 flex items-center gap-3 text-[10px] uppercase tracking-widest text-white/45">
+        <span class="h-px flex-1 bg-white/10"></span>
+        <span>Or donate with crypto</span>
+        <span class="h-px flex-1 bg-white/10"></span>
       </div>
 
       <div class="mb-4 grid grid-cols-4 gap-2" role="group" aria-label="Donation amount">
@@ -204,6 +216,18 @@ const servers = [
         <img id="wallet-icon-provider" class="hidden size-6 rounded-md object-contain" alt="" />
         <span id="wallet-button-label">Continue with wallet</span>
       </button>
+      <div class="mt-5 border-t border-white/10 pt-4 text-center">
+        <p class="text-xs text-white/65">Or send ETH on Ethereum Mainnet</p>
+        <p id="wallet-address-display" class="mt-2 break-all font-mono text-[10px] text-white/55"></p>
+        <button
+          id="copy-wallet-address"
+          type="button"
+          aria-label="Copy Ethereum wallet address"
+          class="mt-3 rounded-full border border-white/15 px-4 py-2 text-xs text-white/80 transition hover:border-[#7187a8] hover:bg-white/[0.05] hover:text-white"
+        >
+          Copy wallet address
+        </button>
+      </div>
       <p id="donate-status" class="mt-4 min-h-5 text-center text-xs text-white/55" aria-live="polite"></p>
     </div>
   </section>
@@ -401,7 +425,7 @@ const servers = [
         <div id="deck-ui" class="pointer-events-none absolute bottom-7 left-0 right-0 z-20 hidden items-center justify-between px-7 lg:flex lg:px-20">
           <div class="flex items-center gap-4">
             <span id="deck-count" class="font-mono text-[10px] tabular-nums text-white/55">01 / 03</span>
-            <div class="flex items-center gap-1.5" aria-label="Section progress">
+            <div class="flex items-center gap-1.5" role="group" aria-label="Section progress">
               <span data-deck-dot="0" class="deck-dot is-active"></span>
               <span data-deck-dot="1" class="deck-dot"></span>
               <span data-deck-dot="2" class="deck-dot"></span>
@@ -431,7 +455,7 @@ const servers = [
         <div class="grid gap-12 lg:grid-cols-[1fr_0.8fr] lg:items-end">
           <div>
             <h2 class="font-mono text-5xl font-medium leading-[1.05] tracking-[-0.09em] text-[#e1e8f4] sm:text-7xl lg:text-[6.5rem]">
-              Say<br />hello<span class="text-[#60799e]">.</span>
+              Say<br />hello<span class="text-[#91a5c5]">.</span>
             </h2>
             <p class="mt-8 max-w-md text-base leading-7 text-white/65">
               Have a project, a radio idea, or just something interesting to talk about?
@@ -476,7 +500,7 @@ const servers = [
           </div>
         </div>
 
-        <footer class="mt-24 flex flex-col gap-4 border-t border-white/10 pt-6 font-mono text-[9px] uppercase tracking-[0.15em] text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <footer class="mt-24 flex flex-col gap-4 border-t border-white/10 pt-6 font-mono text-[9px] uppercase tracking-[0.15em] text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} st3f Media</span>
           <a href="#top" class="transition hover:text-white">Back to the top</a>
         </footer>
@@ -876,7 +900,19 @@ const servers = [
     const customAmountInput = document.querySelector<HTMLInputElement>("#custom-amount");
     const donateStatus = document.querySelector<HTMLElement>("#donate-status");
     const sendDonation = document.querySelector<HTMLButtonElement>("#send-donation");
+    const walletAddressDisplay = document.querySelector<HTMLElement>("#wallet-address-display");
+    const copyWalletAddress = document.querySelector<HTMLButtonElement>("#copy-wallet-address");
     const walletAddress = "0xeEF6CDF25ddCe70b7bF529111913047e7F5Fb999";
+    if (walletAddressDisplay) walletAddressDisplay.textContent = walletAddress;
+
+    copyWalletAddress?.addEventListener("click", async () => {
+      const copied = await copyText(walletAddress);
+      if (donateStatus) {
+        donateStatus.textContent = copied
+          ? "Ethereum wallet address copied."
+          : "Unable to copy the address. Select it above to copy manually.";
+      }
+    });
 
     let selectedAmount = 5;
     let ethPrice = 0;
