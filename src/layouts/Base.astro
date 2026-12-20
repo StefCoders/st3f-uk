@@ -1,0 +1,67 @@
+---
+import "../styles/landing.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+}
+
+const {
+  title = "Stefan Baciu (st3f) | Developer and Broadcaster",
+  description = "Stefan Baciu, known as st3f, is a developer and broadcaster building radio services, digital broadcasting systems, and software.",
+  canonical = "https://st3f.uk/",
+} = Astro.props;
+const socialImage = new URL("/stef.png", canonical).href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Stefan Baciu",
+  alternateName: ["Stef", "st3f"],
+  url: canonical,
+  email: "hi@st3f.uk",
+  jobTitle: "Developer and Broadcaster",
+  description,
+  sameAs: ["https://github.com/stefcoders"],
+  knowsAbout: [
+    "Radio broadcasting",
+    "Digital Audio Broadcasting (DAB+)",
+    "Software development",
+    "Linux infrastructure",
+    "Computer networking",
+  ],
+};
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Stefan Baciu" />
+    <meta name="description" content={description} />
+    <meta name="keywords" content="Stefan Baciu, Stef, st3f, software developer, radio broadcaster, digital broadcasting, DAB+, Linux infrastructure" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Stefan Baciu (st3f)" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:alt" content="st3f.uk on a dark blue gradient" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-black font-mono text-[#e8e8e8] antialiased selection:bg-[#254a7d] selection:text-white">
+    <slot />
+  </body>
+</html>
