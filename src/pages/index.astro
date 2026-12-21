@@ -282,9 +282,8 @@ const servers = [
         id="hero-scroll"
         type="button"
         class="absolute bottom-[max(28px,env(safe-area-inset-bottom))] left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em] text-white/55 transition duration-300 hover:translate-y-1 hover:text-white"
-        aria-label="Start exploring"
+        aria-label="Scroll to Radio"
       >
-        <span>Let's explore</span>
         <span class="scroll-cue flex size-9 items-center justify-center rounded-full border border-white/15">
           <svg viewBox="0 0 20 20" class="size-4 fill-none stroke-current" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 3v13m-5-5 5 5 5-5" />
@@ -1360,6 +1359,17 @@ const servers = [
     desktopMode.addEventListener("change", configureDeck);
     configureDeck();
 
+    const mobileSectionNav = document.querySelector<HTMLElement>("#mobile-section-nav");
+    let mobileNavFadeTimer = 0;
+    window.addEventListener("scroll", () => {
+      if (!mobileSectionNav) return;
+      mobileSectionNav.classList.add("is-scrolling");
+      window.clearTimeout(mobileNavFadeTimer);
+      mobileNavFadeTimer = window.setTimeout(() => {
+        mobileSectionNav.classList.remove("is-scrolling");
+      }, 500);
+    }, { passive: true });
+
     function navigateToSection(key: string): void {
       const section = sectionPillTargets.get(key);
       if (!section) return;
@@ -1882,12 +1892,13 @@ const servers = [
         y: number;
         scale: number;
         rotation: number;
-        targetX: number;
-        targetY: number;
-        targetScale: number;
-        targetRotation: number;
-        nextTargetAt: number;
         direction: number;
+        phase: number;
+        speed: number;
+        driftX: number;
+        driftY: number;
+        driftScale: number;
+        driftRotation: number;
       };
 
       const blobs: BlobMotion[] = heroBlobs.map((element, index) => ({
@@ -1896,12 +1907,13 @@ const servers = [
         y: 0,
         scale: 1,
         rotation: 0,
-        targetX: (Math.random() - 0.5) * 70,
-        targetY: (Math.random() - 0.5) * 60,
-        targetScale: 0.9 + Math.random() * 0.2,
-        targetRotation: (Math.random() - 0.5) * 14,
-        nextTargetAt: 0,
         direction: index % 2 === 0 ? 1 : -1,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.00012 + Math.random() * 0.00007,
+        driftX: 35 + Math.random() * 40,
+        driftY: 24 + Math.random() * 28,
+        driftScale: 0.035 + Math.random() * 0.035,
+        driftRotation: 5 + Math.random() * 7,
       }));
 
       let pointerX = 0;
@@ -1933,22 +1945,20 @@ const servers = [
         activityPulse *= activityFade;
 
         blobs.forEach((blob) => {
-          if (time >= blob.nextTargetAt) {
-            blob.targetX = (Math.random() - 0.5) * 90;
-            blob.targetY = (Math.random() - 0.5) * 75;
-            blob.targetScale = 0.88 + Math.random() * 0.24;
-            blob.targetRotation = (Math.random() - 0.5) * 18;
-            blob.nextTargetAt = time + 2200 + Math.random() * 3200;
-          }
-
-          const targetX = blob.targetX + pointerX * 16 * blob.direction
+          const driftTime = time * blob.speed;
+          const targetX = Math.sin(driftTime + blob.phase) * blob.driftX
+            + pointerX * 16 * blob.direction
             + keyboardX * 28 * blob.direction + activityPulse * 8 * blob.direction;
-          const targetY = blob.targetY + pointerY * 14 * blob.direction
+          const targetY = Math.cos(driftTime * 0.73 + blob.phase * 1.4) * blob.driftY
+            + pointerY * 14 * blob.direction
             + keyboardY * 24 * blob.direction + activityPulse * 5 * blob.direction;
+          const targetScale = 1 + Math.sin(driftTime * 0.82 + blob.phase) * blob.driftScale
+            + activityPulse * 0.04;
+          const targetRotation = Math.sin(driftTime * 0.61 + blob.phase) * blob.driftRotation;
           blob.x += (targetX - blob.x) * blend;
           blob.y += (targetY - blob.y) * blend;
-          blob.scale += (blob.targetScale + activityPulse * 0.04 - blob.scale) * blend;
-          blob.rotation += (blob.targetRotation - blob.rotation) * blend;
+          blob.scale += (targetScale - blob.scale) * blend;
+          blob.rotation += (targetRotation - blob.rotation) * blend;
           blob.element.style.transform =
             `translate3d(${blob.x}px, ${blob.y}px, 0) scale(${blob.scale}) rotate(${blob.rotation}deg)`;
         });
@@ -2833,8 +2843,17 @@ const servers = [
       border: 0;
       border-radius: 9999px;
       background: transparent;
+      transition: opacity 320ms ease, transform 220ms ease;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-section-nav.is-scrolling .mobile-section-dot {
+      opacity: .12;
+    }
+
+    .mobile-section-nav.is-scrolling .mobile-section-dot:focus-visible {
+      opacity: 1;
     }
 
     .mobile-section-dot span {
@@ -3042,6 +3061,8 @@ const servers = [
         bottom: auto;
         left: auto;
         transform: none;
+        flex-direction: column;
+        gap: 6px;
       }
 
       .dock-nav:hover .dock-action {
@@ -3138,6 +3159,13 @@ const servers = [
 
       #donate-panel {
         max-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);
+      }
+    }
+
+    @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+      #radio-mini-player,
+      [data-now-playing-track] {
+        display: none;
       }
     }
 
