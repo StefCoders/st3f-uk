@@ -574,7 +574,12 @@ const servers = [
       </div>
     </section>
 
-    <div id="radio-mini-player" class="radio-mini-player fixed left-1/2 z-[70] flex w-fit -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#0b101a]/90 p-2 shadow-[0_12px_40px_rgba(0,0,0,.4)] backdrop-blur-xl">
+    <div
+      id="radio-mini-player"
+      class="radio-mini-player section-pills fixed z-[70] flex-col gap-1"
+      role="group"
+      aria-label="Radio player controls"
+    >
       <select id="radio-mini-station" hidden tabindex="-1">
         {radioProjects.map((station) => (
           <option value={station.azuraSlug} data-stream-url={station.streamUrl} data-logo={station.logo}>{station.name}</option>
@@ -584,7 +589,7 @@ const servers = [
         id="radio-mini-station-toggle"
         type="button"
         aria-label={`Switch station. Currently ${radioProjects[0].name}`}
-        class="radio-mini-station-toggle flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] transition hover:border-[#91a5c5] hover:bg-white/[0.08] active:scale-95"
+        class="section-pill radio-mini-station-toggle"
       >
         <img id="radio-mini-logo" src={radioProjects[0].logo} alt="" class="max-h-6 max-w-8 object-contain" />
       </button>
@@ -592,7 +597,7 @@ const servers = [
         id="radio-mini-toggle"
         type="button"
         aria-label={`Play ${radioProjects[0].name}`}
-        class="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#91a5c5]/40 bg-[#17243b] text-[#dbe5f5] transition hover:bg-[#223454] active:scale-95"
+        class="section-pill"
       >
         <svg id="radio-mini-play-icon" viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
         <svg id="radio-mini-pause-icon" viewBox="0 0 24 24" class="hidden size-4 fill-current" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
@@ -1485,6 +1490,8 @@ const servers = [
     const radioMiniPlayIcon = document.querySelector<SVGElement>("#radio-mini-play-icon");
     const radioMiniPauseIcon = document.querySelector<SVGElement>("#radio-mini-pause-icon");
     const radioMiniStatus = document.querySelector<HTMLElement>("#radio-mini-status");
+    const mediaSession = "mediaSession" in navigator ? navigator.mediaSession : null;
+    const nowPlayingTracks = new Map<string, string>();
     let nowPlayingActive = false;
     let nowPlayingInFlight = false;
     let nowPlayingInterval = 0;
@@ -1501,11 +1508,13 @@ const servers = [
     }
 
     function updateNowPlaying(slug: string, track: string): void {
+      nowPlayingTracks.set(slug, track);
       const element = document.querySelector<HTMLElement>(`[data-now-playing-track="${slug}"]`);
       if (element && element.textContent !== track) {
         element.textContent = track;
         element.setAttribute("aria-label", `Now playing: ${track}`);
       }
+      if (radioMiniStation?.value === slug) updateMediaSessionMetadata();
     }
 
     async function refreshNowPlaying(): Promise<void> {
@@ -1566,6 +1575,23 @@ const servers = [
       return radioMiniStation?.selectedOptions[0]?.textContent?.trim() || "radio station";
     }
 
+    function updateMediaSessionMetadata(): void {
+      if (!mediaSession || typeof MediaMetadata === "undefined") return;
+      const option = radioMiniStation?.selectedOptions[0];
+      const track = option ? nowPlayingTracks.get(option.value) : null;
+      const logo = option?.dataset.logo;
+      mediaSession.metadata = new MediaMetadata({
+        title: track && track !== "Track unavailable" ? track : "Live radio",
+        artist: selectedStationName(),
+        album: "st3f Radio",
+        artwork: logo ? [{ src: logo }] : [],
+      });
+    }
+
+    function updateMediaSessionPlaybackState(playing: boolean): void {
+      if (mediaSession) mediaSession.playbackState = playing ? "playing" : "paused";
+    }
+
     function updateRadioStationLogo(): void {
       const option = radioMiniStation?.selectedOptions[0];
       const logo = option?.dataset.logo;
@@ -1578,6 +1604,7 @@ const servers = [
         "title",
         `Current station: ${selectedStationName()}. Tap to switch.`,
       );
+      updateMediaSessionMetadata();
     }
 
     function updateRadioMiniControls(playing: boolean): void {
@@ -1587,6 +1614,7 @@ const servers = [
         "aria-label",
         `${playing ? "Pause" : "Play"} ${selectedStationName()}`,
       );
+      updateMediaSessionPlaybackState(playing);
     }
 
     async function playRadio(): Promise<void> {
@@ -1611,6 +1639,11 @@ const servers = [
             : "The radio stream could not be started.";
         }
       }
+    }
+
+    if (mediaSession) {
+      mediaSession.setActionHandler("play", () => { void playRadio(); });
+      mediaSession.setActionHandler("pause", () => radioMiniAudio?.pause());
     }
 
     updateRadioStationLogo();
@@ -3061,6 +3094,7 @@ const servers = [
         bottom: auto;
         left: auto;
         transform: none;
+        translate: none;
         flex-direction: column;
         gap: 6px;
       }
