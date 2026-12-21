@@ -266,11 +266,17 @@ const servers = [
         id="tilt-toggle"
         type="button"
         aria-pressed="false"
-        class="hidden relative z-10 mt-7 rounded-full border border-white/15 px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-white/65 transition hover:border-[#91a5c5] hover:bg-white/[0.05] hover:text-white"
+        class="tilt-toggle hidden relative z-10 mt-7 rounded-full border border-white/15 px-4 py-2 font-mono text-[9px] uppercase tracking-widest text-white/65 transition hover:border-[#91a5c5] hover:bg-white/[0.05] hover:text-white"
       >
-        Enable tilt
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+          <circle cx="12" cy="12" r="6" />
+          <path d="m10 12 1.4 1.4L14.5 10" />
+        </svg>
+        <span id="tilt-label">Enable tilt</span>
+        <span class="tilt-indicator" aria-hidden="true"></span>
       </button>
-      <span id="tilt-status" class="relative z-10 mt-2 min-h-4 text-center text-[10px] text-white/55" aria-live="polite"></span>
+      <span id="tilt-status" class="sr-only" aria-live="polite"></span>
 
       <button
         id="hero-scroll"
@@ -2015,6 +2021,7 @@ const servers = [
     const canvas = document.querySelector<HTMLCanvasElement>("#wordmark-field");
     const fallback = document.querySelector<HTMLElement>("#wordmark-fallback");
     const tiltToggle = document.querySelector<HTMLButtonElement>("#tilt-toggle");
+    const tiltLabel = document.querySelector<HTMLElement>("#tilt-label");
     const tiltStatus = document.querySelector<HTMLElement>("#tilt-status");
 
     if (tiltToggle && reduceMotion.matches) {
@@ -2063,7 +2070,7 @@ const servers = [
           tiltEnabled = true;
           tiltToggle?.classList.remove("hidden");
           tiltToggle?.setAttribute("aria-pressed", "true");
-          if (tiltToggle) tiltToggle.textContent = "Tilt on · tap to turn off";
+          if (tiltLabel) tiltLabel.textContent = "Tilt active";
           if (tiltStatus) tiltStatus.textContent = "Tilt control enabled. Move your phone to nudge the particles.";
         }
 
@@ -2073,7 +2080,7 @@ const servers = [
           tiltX = 0;
           tiltY = 0;
           tiltToggle?.setAttribute("aria-pressed", "false");
-          if (tiltToggle) tiltToggle.textContent = "Enable tilt";
+          if (tiltLabel) tiltLabel.textContent = "Enable tilt";
           if (tiltStatus) tiltStatus.textContent = "Tilt control disabled.";
           startParticles();
         }
@@ -2109,7 +2116,6 @@ const servers = [
         if (supportsTouchInput && orientationApi) {
           if (orientationApi.requestPermission) {
             tiltToggle?.classList.remove("hidden");
-            if (tiltStatus) tiltStatus.textContent = "Tap enable tilt to allow motion controls.";
           } else {
             enableTilt();
           }
@@ -2863,6 +2869,52 @@ const servers = [
       bottom: calc(.75rem + env(safe-area-inset-bottom));
     }
 
+    .tilt-toggle {
+      align-items: center;
+      gap: 9px;
+      overflow: hidden;
+      border-color: rgba(167,186,217,.32);
+      background: linear-gradient(135deg, rgba(26,39,62,.94), rgba(11,16,26,.9));
+      box-shadow: 0 8px 28px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.025);
+      backdrop-filter: blur(14px);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tilt-toggle:not(.hidden) {
+      display: inline-flex;
+    }
+
+    .tilt-toggle svg {
+      width: 15px;
+      height: 15px;
+      color: #b7c9e6;
+      transition: color 220ms ease, filter 220ms ease;
+    }
+
+    .tilt-toggle[aria-pressed="true"] {
+      border-color: rgba(167,186,217,.62);
+      color: #f0f5ff;
+      box-shadow: 0 0 24px rgba(112,145,197,.2), inset 0 0 0 1px rgba(167,186,217,.1);
+    }
+
+    .tilt-toggle[aria-pressed="true"] svg {
+      color: #dce8fc;
+      filter: drop-shadow(0 0 5px rgba(167,186,217,.65));
+    }
+
+    .tilt-indicator {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,.3);
+      transition: background 220ms ease, box-shadow 220ms ease;
+    }
+
+    .tilt-toggle[aria-pressed="true"] .tilt-indicator {
+      background: #b9d1ff;
+      box-shadow: 0 0 9px 2px rgba(143,178,239,.58);
+    }
+
     .radio-mini-station-toggle img {
       max-width: 32px;
       max-height: 24px;
@@ -2982,6 +3034,14 @@ const servers = [
 
       .radio-mini-player {
         bottom: 20px;
+      }
+
+      #radio-mini-player {
+        top: calc(50% + 146px);
+        right: 24px;
+        bottom: auto;
+        left: auto;
+        transform: none;
       }
 
       .dock-nav:hover .dock-action {
