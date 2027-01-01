@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://st3f.uk/sitemap-index.xml
