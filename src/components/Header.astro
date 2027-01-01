@@ -1,0 +1,68 @@
+---
+import Icon from "./Icon.astro";
+import { discord, email, github, navLinks } from "../data/site";
+
+interface Props {
+  /** Key of the nav link for the current page, when it is not the home page. */
+  current?: string;
+}
+const { current } = Astro.props;
+const isHome = !current;
+---
+
+<a href="#content" class="skip-link">Skip to content</a>
+
+<header class="site-header px-5 sm:px-8">
+  <div class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4">
+    <a href="/" data-nav={isHome ? "home" : undefined} aria-label="st3f, home" class="font-mono text-2xl font-semibold tracking-[-0.09em] text-steel transition hover:text-white">st3f</a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          data-nav={isHome && link.key !== "about" ? link.key : undefined}
+          aria-current={link.key === current ? "page" : undefined}
+          class="nav-link"
+        >{link.label}</a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-0.5">
+      <a href={github} target="_blank" rel="me noreferrer" aria-label="GitHub" class="icon-button">
+        <Icon name="github" />
+        <span class="tooltip" aria-hidden="true">GitHub</span>
+      </a>
+      <button type="button" data-copy={discord} aria-label="Copy Discord username" class="icon-button">
+        <Icon name="discord" />
+        <span class="tooltip" aria-hidden="true" data-copy-label>Copy Discord</span>
+      </button>
+      <button type="button" data-copy={email} aria-label="Copy email address" class="icon-button">
+        <Icon name="mail" />
+        <span class="tooltip" aria-hidden="true" data-copy-label>Copy email</span>
+      </button>
+      {isHome ? (
+        <button id="donate-toggle" type="button" aria-expanded="false" aria-controls="donate-panel" class="donate-button">
+          <Icon name="heart" class="size-4" /><span class="donate-label">Donate</span>
+        </button>
+      ) : (
+        <a href="/#donate" class="donate-button"><Icon name="heart" class="size-4" /><span class="donate-label">Donate</span></a>
+      )}
+    </div>
+  </div>
+</header>
+
+<nav class="tab-bar lg:hidden" aria-label="Main">
+  {navLinks.map((link) => (
+    <a
+      href={link.href}
+      data-nav={isHome && link.key !== "about" ? link.key : undefined}
+      aria-current={link.key === current ? "page" : undefined}
+      class="tab-link"
+    >{link.label}</a>
+  ))}
+</nav>
+<span id="copy-status" class="sr-only" aria-live="polite"></span>
+
+<script>
+  import "../scripts/copy-buttons";
+</script>
