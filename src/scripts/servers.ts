@@ -11,6 +11,7 @@ const pingHistory = new Map<string, Array<number | null>>();
 const pingValueTimers = new Map<string, number>();
 let serverSectionVisible = false;
 let pingInterval = 0;
+let pingStartTimer = 0;
 performance.setResourceTimingBufferSize(1000);
 
 function transitionPingValue(host: string, label: HTMLElement, value: string): void {
@@ -71,6 +72,40 @@ function renderPingMonitor(
   monitor.classList.toggle("is-offline", status === "offline");
 }
 
+async function requestPing(host: string): Promise<number> {
+  const url = `https://${host}/ping?t=${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const startedAt = performance.now();
+  const response = await fetch(url, {
+    mode: "cors",
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
+  const body = (await response.text()).trim();
+  const elapsed = performance.now() - startedAt;
+
+  if (!response.ok || body !== "pong") {
+    throw new Error(`Invalid health response (${response.status})`);
+  }
+
+  // requestStart is 0 unless the server sends Timing-Allow-Origin.
+  const timing = performance.getEntriesByName(url, "resource")[0] as PerformanceResourceTiming | undefined;
+  return timing && timing.requestStart > 0 && timing.responseStart >= timing.requestStart
+    ? timing.responseStart - timing.requestStart
+    : elapsed;
+}
+
+// The first request also pays for DNS, TCP and TLS, which can take several times
+// longer than the ping itself. It only opens the connection; the fastest of the
+// next three is the result, so a busy page can't inflate it either.
+async function measureResponseTime(host: string): Promise<number> {
+  await requestPing(host);
+  let best = Infinity;
+  for (let sample = 0; sample < 3; sample += 1) {
+    best = Math.min(best, await requestPing(host));
+  }
+  return best;
+}
+
 async function pingServer(host: string): Promise<void> {
   if (!serverSectionVisible || pingInFlight.has(host)) return;
   pingInFlight.add(host);
@@ -89,30 +124,8 @@ async function pingServer(host: string): Promise<void> {
   dot.className = "ping-dot is-checking";
   renderPingMonitor(host, undefined, "checking");
 
-  const requestUrl = `https://${host}/ping?t=${Date.now()}`;
-  const requestStartedAt = performance.now();
-
   try {
-    const response = await fetch(requestUrl, {
-      mode: "cors",
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-
-    const body = (await response.text()).trim();
-
-    if (!response.ok || body !== "pong") {
-      throw new Error(`Invalid health response (${response.status})`);
-    }
-
-    const timing = performance.getEntriesByName(requestUrl, "resource")
-      .find((entry): entry is PerformanceResourceTiming => entry.entryType === "resource");
-    const hasPreciseTiming = Boolean(
-      timing && timing.fetchStart > 0 && timing.responseStart >= timing.fetchStart,
-    );
-    const elapsed = hasPreciseTiming && timing
-      ? Math.max(0, Math.round((timing.responseStart - timing.fetchStart) * 10) / 10)
-      : Math.max(0, Math.round((performance.now() - requestStartedAt) * 10) / 10);
+    const elapsed = await measureResponseTime(host);
 
     transitionPingValue(host, label, `${elapsed.toFixed(1)} ms`);
     state.textContent = "Online";
@@ -147,8 +160,10 @@ pingRefresh?.addEventListener("click", () => {
 if (serverSection && "IntersectionObserver" in window) {
   const serverObserver = new IntersectionObserver(([entry]) => {
     serverSectionVisible = entry.isIntersecting;
+    window.clearTimeout(pingStartTimer);
     if (serverSectionVisible) {
-      pingAllServers();
+      // Let the page load and the scroll animation settle before measuring.
+      pingStartTimer = window.setTimeout(pingAllServers, 600);
       if (!pingInterval) {
         pingInterval = window.setInterval(() => {
           if (serverSectionVisible && !document.hidden) pingAllServers();
