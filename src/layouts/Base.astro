@@ -5,31 +5,68 @@ interface Props {
   title?: string;
   description?: string;
   canonical?: string;
+  pageType?: "WebPage" | "ProfilePage";
 }
 
 const {
   title = "Stefan Baciu (st3f) | Developer and Broadcaster",
   description = "Stefan Baciu, known as st3f, is a developer and broadcaster building radio services, digital broadcasting systems, and software.",
   canonical = "https://st3f.uk/",
+  pageType = "WebPage",
 } = Astro.props;
 const socialImage = new URL("/stef.png", canonical).href;
 
+const siteUrl = "https://st3f.uk/";
+const personId = `${siteUrl}#person`;
+const websiteId = `${siteUrl}#website`;
+
+// The same Person @id on every page tells search engines they all describe one person.
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Stefan Baciu",
-  alternateName: ["Stef", "st3f"],
-  url: canonical,
-  email: "hi@st3f.uk",
-  jobTitle: "Developer and Broadcaster",
-  description,
-  sameAs: ["https://github.com/stefcoders"],
-  knowsAbout: [
-    "Radio broadcasting",
-    "Digital Audio Broadcasting (DAB+)",
-    "Software development",
-    "Linux infrastructure",
-    "Computer networking",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: siteUrl,
+      name: "Stefan Baciu (st3f)",
+      alternateName: ["Stefan Baciu", "st3f", "st3f.uk"],
+      inLanguage: "en-GB",
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": pageType,
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: "en-GB",
+      isPartOf: { "@id": websiteId },
+      about: { "@id": personId },
+      mainEntity: { "@id": personId },
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: "Stefan Baciu",
+      givenName: "Stefan",
+      familyName: "Baciu",
+      alternateName: ["st3f", "Stef"],
+      url: siteUrl,
+      mainEntityOfPage: `${siteUrl}about/`,
+      email: "hi@st3f.uk",
+      jobTitle: "Developer and Broadcaster",
+      description:
+        "Stefan Baciu, known as st3f, is a developer and broadcaster building radio services, digital broadcasting systems, and software.",
+      // Add other public profiles here (LinkedIn, etc.) as they go live.
+      sameAs: ["https://github.com/stefcoders"],
+      knowsAbout: [
+        "Radio broadcasting",
+        "Digital Audio Broadcasting (DAB+)",
+        "Software development",
+        "Linux infrastructure",
+        "Computer networking",
+      ],
+    },
   ],
 };
 ---
