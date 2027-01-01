@@ -289,6 +289,7 @@ html.has-js [data-reveal].is-revealed {
     min-height: 0;
     flex: 0 0 100vw;
     padding-block: 5rem 2rem;
+    scroll-margin-top: 0;
   }
 
   .panel-inner {

@@ -217,11 +217,18 @@ if (desktopMode.matches && initialKey !== "home" && sectionTargets.has(initialKe
   window.addEventListener("load", jump, { once: true });
 }
 
+// Hash links and focus can make the browser scroll the clipped deck sideways on top
+// of its own transform, which shows the wrong panel.
+deckPin?.addEventListener("scroll", () => {
+  if (deckPin.scrollLeft === 0) return;
+  deckPin.scrollLeft = 0;
+  requestDeckUpdate();
+}, { passive: true });
+
 // Tabbing into an off-screen panel brings that panel into view.
 deckTrack?.addEventListener("focusin", (event) => {
   if (!desktopMode.matches || !(event.target instanceof Element)) return;
   const index = deckPanels.findIndex((panel) => panel.contains(event.target as Element));
-  if (deckPin) deckPin.scrollLeft = 0;
   if (index >= 0 && index !== activeDeckIndex && !wheelLocked) {
     const target = getSectionScrollTop(deckPanels[index]!.id);
     if (target !== null) startDeckScroll(target);
