@@ -1,0 +1,32 @@
+---
+import Icon from "./Icon.astro";
+import { stations } from "../data/site";
+---
+
+<div id="radio-player" class="radio-player" role="group" aria-label="Radio player" hidden>
+  {stations.map((station) => (
+    <img
+      src={station.logo}
+      alt=""
+      width="44"
+      height="44"
+      loading="lazy"
+      data-player-logo={station.azuraSlug}
+      data-stream-url={station.streamUrl}
+      data-name={station.name}
+      class={`size-11 shrink-0 rounded-lg object-contain p-1 ${station.tileClass}`}
+      hidden
+    />
+  ))}
+  <div class="min-w-0 flex-1">
+    <p id="player-name" class="truncate text-sm font-medium text-white"></p>
+    <p id="player-track" class="truncate text-sm text-dim">Live radio</p>
+  </div>
+  <button id="player-switch" type="button" class="icon-button" aria-label="Switch station"><Icon name="swap" /></button>
+  <button id="player-toggle" type="button" class="icon-button" aria-label="Play">
+    <span class="when-paused"><Icon name="play" /></span>
+    <span class="when-playing"><Icon name="pause" /></span>
+  </button>
+  <span id="player-status" class="sr-only" aria-live="polite"></span>
+  <audio id="player-audio" preload="none"></audio>
+</div>

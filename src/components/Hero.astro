@@ -1,0 +1,41 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<section id="hero" class="hero relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-28 pt-20">
+  <div class="hero-halo pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(80vw,850px)] -translate-x-1/2 -translate-y-1/2 rounded-full"></div>
+  {["one", "two", "three", "four", "five", "six"].map((name) => (
+    <div class={`hero-blob hero-blob-${name} pointer-events-none`} aria-hidden="true"></div>
+  ))}
+
+  <h1 class="relative z-10 w-full max-w-[min(1160px,135svh)]">
+    <span class="relative mx-auto block aspect-[1.8/1] w-full sm:aspect-[2.5/1]">
+      <span
+        id="wordmark-fallback"
+        class="absolute inset-0 flex select-none items-center justify-center font-mono text-[clamp(7rem,min(27vw,42svh),24rem)] font-semibold leading-none tracking-[-0.115em]"
+      >st3f</span>
+      <canvas id="wordmark-field" class="absolute inset-0 size-full opacity-0" aria-hidden="true"></canvas>
+    </span>
+    {" "}
+    <a
+      href="/about/"
+      class="hero-line relative mx-auto block w-fit text-center font-mono text-3xl font-medium tracking-[-0.05em] text-mist underline-offset-8 transition hover:text-white hover:underline sm:text-4xl"
+    >Stefan Baciu</a>
+  </h1>
+
+  <p class="hero-line relative z-10 mt-4 max-w-md text-balance text-center text-base leading-7 text-dim sm:text-lg">
+    Developer and broadcaster building radio services, digital broadcasting systems, and software.
+  </p>
+
+  <div class="hero-line relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3">
+    <button type="button" data-play-station="lrr" data-station-name="London Romanian Radio" aria-label="Play London Romanian Radio" class="button button-primary">
+      <span class="when-paused"><Icon name="play" class="size-4" />Listen live</span>
+      <span class="when-playing"><Icon name="pause" class="size-4" />Pause radio</span>
+    </button>
+    <button id="tilt-toggle" type="button" aria-pressed="false" class="tilt-toggle button hidden">
+      <span id="tilt-label">Enable tilt</span>
+      <span class="tilt-indicator" aria-hidden="true"></span>
+    </button>
+  </div>
+  <span id="tilt-status" class="sr-only" aria-live="polite"></span>
+</section>

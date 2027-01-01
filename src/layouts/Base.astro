@@ -1,5 +1,9 @@
 ---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "../styles/landing.css";
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import monoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 
 interface Props {
   title?: string;
@@ -76,12 +80,14 @@ const structuredData = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#07090e" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="Stefan Baciu" />
     <meta name="description" content={description} />
     <meta name="keywords" content="Stefan Baciu, Stef, st3f, software developer, radio broadcaster, digital broadcasting, DAB+, Linux infrastructure" />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_GB" />
@@ -98,7 +104,7 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen bg-black font-mono text-[#e8e8e8] antialiased selection:bg-[#254a7d] selection:text-white">
+  <body id="top" class="min-h-screen bg-ink font-sans text-mist antialiased selection:bg-[#254a7d] selection:text-white">
     <slot />
   </body>
 </html>
