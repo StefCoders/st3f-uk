@@ -1,0 +1,15 @@
+---
+import { github, statusUrl } from "../data/site";
+const { topHref = "#top" } = Astro.props;
+const linkClass = "inline-block py-2 transition hover:text-white";
+---
+
+<footer class="mx-auto mt-24 flex w-full max-w-6xl flex-col gap-3 border-t border-line pt-6 text-sm text-dim sm:flex-row sm:items-center sm:justify-between">
+  <span>© {new Date().getFullYear()} st3f Media</span>
+  <ul class="flex flex-wrap gap-x-6">
+    <li><a href="/about/" class={linkClass}>About Stefan Baciu</a></li>
+    <li><a href={statusUrl} class={linkClass}>Status</a></li>
+    <li><a href={github} rel="me" class={linkClass}>GitHub</a></li>
+    <li><a href={topHref} class={linkClass}>Back to the top</a></li>
+  </ul>
+</footer>

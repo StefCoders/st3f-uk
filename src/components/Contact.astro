@@ -1,0 +1,46 @@
+---
+import Footer from "./Footer.astro";
+import Icon from "./Icon.astro";
+import { discord, email, github } from "../data/site";
+
+const topics = [
+  { label: "Project", subject: "Project enquiry" },
+  { label: "Radio idea", subject: "Radio idea" },
+  { label: "Just saying hi", subject: "Just saying hello" },
+];
+const rowClass = "flex w-full items-center justify-between gap-5 py-5 text-left text-base transition hover:text-white";
+---
+
+<section id="contact" class="relative flex min-h-[88svh] scroll-mt-16 flex-col overflow-hidden bg-[#090d15] px-5 pb-32 pt-28 sm:px-8 lg:pb-10 lg:pt-36">
+  <div class="contact-glow pointer-events-none absolute -right-40 top-1/2 size-[650px] -translate-y-1/2 rounded-full"></div>
+  <div class="relative z-10 mx-auto grid w-full max-w-6xl flex-1 gap-12 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+    <div>
+      <h2 class="section-title">Say hello<span>.</span></h2>
+      <p class="mt-6 max-w-md text-lg leading-8 text-dim">
+        Have a project, a radio idea, or just something interesting to talk about?
+      </p>
+      <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Email about a topic">
+        {topics.map((topic) => (
+          <a href={`mailto:${email}?subject=${encodeURIComponent(topic.subject)}`} class="button">{topic.label}</a>
+        ))}
+      </div>
+    </div>
+
+    <div class="divide-y divide-line border-y border-line text-mist">
+      <a href={`mailto:${email}`} aria-label={`Email ${email}`} class="block py-6 font-mono text-3xl tracking-[-0.05em] text-steel transition hover:text-white lg:text-4xl">{email}</a>
+      <a href={github} target="_blank" rel="me noopener noreferrer" class={rowClass}>
+        <span class="flex items-center gap-3"><Icon name="github" />GitHub</span>
+        <span class="font-mono text-sm text-steel">stefcoders</span>
+      </a>
+      <button type="button" data-copy={discord} aria-label={`Copy Discord username ${discord}`} class={rowClass}>
+        <span class="flex items-center gap-3"><Icon name="discord" />Discord</span>
+        <span class="font-mono text-sm text-steel" data-copy-label>{discord}</span>
+      </button>
+      <div class="flex items-center justify-between gap-5 py-5 text-base">
+        <span>PGP</span>
+        <span class="text-sm text-dim">Coming soon</span>
+      </div>
+    </div>
+  </div>
+  <div class="relative z-10"><Footer /></div>
+</section>

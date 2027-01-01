@@ -1,5 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { email, github } from "../data/site";
 
 const work = [
   {
@@ -20,10 +23,13 @@ const work = [
     url: "https://rodab.ro",
     domain: "rodab.ro",
   },
+  {
+    name: "Nexus",
+    description: "Ultra-cheap radio hosting.",
+    url: "https://nexusaudio.eu",
+    domain: "nexusaudio.eu",
+  },
 ];
-
-const linkClass =
-  "text-[#aabbd8] underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white";
 ---
 
 <Base
@@ -32,24 +38,13 @@ const linkClass =
   canonical="https://st3f.uk/about/"
   pageType="ProfilePage"
 >
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
+  <Header current="about" />
 
-  <div class="flex min-h-[100svh] flex-col bg-[#07090e] px-6 py-8 font-sans text-white sm:px-12 lg:px-20">
-    <header class="mx-auto w-full max-w-4xl">
-      <a href="/" aria-label="st3f, home" class="font-mono text-xl font-semibold tracking-[-0.09em] text-[#9db3d7] transition hover:text-white">st3f</a>
-    </header>
+  <div class="px-5 pb-32 pt-32 sm:px-8 sm:pt-40 lg:pb-10">
+    <main id="content" class="mx-auto w-full max-w-6xl">
+      <h1 class="section-title">Stefan Baciu<span>.</span></h1>
 
-    <main class="mx-auto w-full max-w-4xl flex-1 py-20 sm:py-28">
-      <h1 class="font-mono text-5xl font-medium leading-[1.05] tracking-[-0.09em] text-[#e1e8f4] sm:text-7xl lg:text-[6.5rem]">
-        Stefan Baciu<span class="text-[#60799e]">.</span>
-      </h1>
-
-      <div class="mt-10 max-w-2xl space-y-5 text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+      <div class="mt-8 max-w-2xl space-y-5 text-lg leading-8 text-dim">
         <p>
           I'm Stefan Baciu, a developer and broadcaster. Online I go by <strong class="font-medium text-white">st3f</strong>.
         </p>
@@ -58,32 +53,29 @@ const linkClass =
         </p>
       </div>
 
-      <section class="mt-20" aria-labelledby="work-title">
-        <h2 id="work-title" class="font-mono text-2xl font-medium tracking-[-0.06em] text-[#e1e8f4] sm:text-3xl">What I work on</h2>
-        <ul class="mt-6 divide-y divide-white/15 border-y border-white/15">
+      <section class="mt-20 max-w-4xl" aria-labelledby="work-title">
+        <h2 id="work-title" class="font-mono text-2xl font-medium tracking-[-0.06em] text-mist sm:text-3xl">What I work on</h2>
+        <ul class="mt-6 divide-y divide-line border-y border-line">
           {work.map((item) => (
             <li class="flex flex-col gap-2 py-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
               <div>
                 <h3 class="text-base font-medium text-white/90 sm:text-lg">{item.name}</h3>
-                <p class="mt-1 text-sm leading-6 text-white/65">{item.description}</p>
+                <p class="mt-1 text-sm leading-6 text-dim">{item.description}</p>
               </div>
-              <a href={item.url} class={`shrink-0 font-mono text-sm ${linkClass}`}>{item.domain}</a>
+              <a href={item.url} class="text-link shrink-0 self-start py-1 font-mono text-sm">{item.domain}</a>
             </li>
           ))}
         </ul>
       </section>
 
       <section class="mt-20" aria-labelledby="contact-title">
-        <h2 id="contact-title" class="font-mono text-2xl font-medium tracking-[-0.06em] text-[#e1e8f4] sm:text-3xl">Get in touch</h2>
-        <p class="mt-6 max-w-2xl text-base leading-7 text-white/75">
-          Email me at <a href="mailto:hi@st3f.uk" class={linkClass}>hi@st3f.uk</a>, or find my code on <a href="https://github.com/stefcoders" rel="me" class={linkClass}>GitHub</a>.
+        <h2 id="contact-title" class="font-mono text-2xl font-medium tracking-[-0.06em] text-mist sm:text-3xl">Get in touch</h2>
+        <p class="mt-6 max-w-2xl text-base leading-7 text-dim">
+          Email me at <a href={`mailto:${email}`} class="text-link">{email}</a>, or find my code on <a href={github} rel="me" class="text-link">GitHub</a>.
         </p>
       </section>
     </main>
 
-    <footer class="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-xs text-white/60">
-      <span>© {new Date().getFullYear()} st3f Media</span>
-      <a href="/" class="transition hover:text-white">Back to st3f.uk</a>
-    </footer>
+    <Footer />
   </div>
 </Base>
