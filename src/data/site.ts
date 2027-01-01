@@ -48,10 +48,10 @@ export const projects = [
   },
   {
     name: "Nexus",
-    description: "An independent project",
-    url: null,
-    domain: null,
-    state: "In progress",
+    description: "Ultra-cheap radio hosting",
+    url: "https://nexusaudio.eu",
+    domain: "nexusaudio.eu",
+    state: "Live",
   },
 ];
 
